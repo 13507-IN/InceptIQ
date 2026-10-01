@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { AuthContext, AuthContextValue } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
+import { Badge } from '../components/ui/badge';
 import WeeklySpotlight from '../components/WeeklySpotlight';
 import { ArrowRight, Rocket, Sparkles, ShieldCheck, LineChart, Users, CheckCircle2, PenTool, BrainCircuit, Flag, Lightbulb, Clock, Star } from 'lucide-react';
 import { gsap } from 'gsap';
@@ -415,11 +416,11 @@ const Home: React.FC = () => {
             {/* Hackathon War Room Feature Highlight */}
             <Link
               to="/hackathon"
-              className="mt-6 block group p-4 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent hover:border-amber-400/60 hover:from-amber-500/15 transition-all shadow-lg shadow-amber-500/5 max-w-xl"
+              className="mt-6 block group p-4 sm:p-5 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-[#0e1733]/90 to-[#0c142b]/80 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300 max-w-xl backdrop-blur-xl"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 text-lg group-hover:scale-110 transition-transform">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 text-xl group-hover:scale-105 transition-transform shadow-inner">
                     ⚡
                   </div>
                   <div>
@@ -427,16 +428,16 @@ const Home: React.FC = () => {
                       <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
                         Hackathon War Room
                       </h4>
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      <Badge variant="amber" className="text-[10px] uppercase font-bold tracking-wider">
                         For Students
-                      </span>
+                      </Badge>
                     </div>
-                    <p className="text-xs text-sand-300 mt-0.5">
-                      Live countdown timer, golden demo scoping, curated toolkits & pitch rehearsal.
+                    <p className="text-xs text-sand-300 mt-1 leading-relaxed">
+                      Live countdown timer, golden demo scoping, curated toolkits & 2-min pitch rehearsal.
                     </p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-transform shrink-0 ml-2" />
+                <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1.5 transition-transform shrink-0 ml-3" />
               </div>
             </Link>
             <div className="mt-10 grid gap-4 sm:grid-cols-3 hero-metrics">
