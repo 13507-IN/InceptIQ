@@ -57,7 +57,7 @@ const DialogContent = React.forwardRef<
       "relative w-full rounded-2xl border border-white/15 bg-[#0e1733]/95 p-6 shadow-2xl backdrop-blur-2xl text-sand-100 overflow-hidden",
       className
     )}
-    {...props}
+    {...props as any}
   >
     {onClose && (
       <button
@@ -98,12 +98,14 @@ DialogFooter.displayName = "DialogFooter";
 const DialogTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
   <h2
     ref={ref}
     className={cn("text-lg font-bold tracking-tight text-white", className)}
     {...props}
-  />
+  >
+    {children}
+  </h2>
 ));
 DialogTitle.displayName = "DialogTitle";
 

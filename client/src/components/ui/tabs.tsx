@@ -103,7 +103,7 @@ const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
         exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.25 }}
         className={cn("mt-4 focus-visible:outline-none", className)}
-        {...props}
+        {...props as any}
       >
         {children}
       </motion.div>

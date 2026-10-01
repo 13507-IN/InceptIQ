@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Clock, Zap, Target, Wrench, Mic, HelpCircle, CheckSquare,
   Copy, Check, ExternalLink, Play, Pause, RotateCcw, Sparkles,
@@ -11,7 +10,7 @@ import { HackathonAnalysisResult } from '../types';
 import { apiService } from '../services/api';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Card, CardContent, CardTitle } from '../components/ui/card';
+import { Card, CardTitle } from '../components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs';
 
