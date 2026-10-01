@@ -1,17 +1,13 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Clock, Zap, Target, Wrench, Mic, HelpCircle, CheckSquare,
   Copy, Check, ExternalLink, Play, Pause, RotateCcw, Sparkles,
-  AlertTriangle, ShieldAlert, Lightbulb, ChevronRight, FileText,
-  Share2, ArrowLeft, Terminal, Code, Users, Flame, Info
+  AlertTriangle, ShieldAlert, Lightbulb, FileText,
+  Share2, ArrowLeft, Flame, Info
 } from 'lucide-react';
-import {
-  HackathonAnalysisResult,
-  HackathonChecklistItem,
-  HackathonToolkitCategory
-} from '../types';
+import { HackathonAnalysisResult } from '../types';
 import { apiService } from '../services/api';
 
 // ─── Phase Configuration ──────────────────────────────────────────────────────

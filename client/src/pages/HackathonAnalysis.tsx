@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Rocket, Zap, Users, Clock, Code, Sparkles, ChevronDown, Target, Send } from 'lucide-react';
+import { Rocket, Zap, Users, Clock, Code, Sparkles, ChevronDown, Target } from 'lucide-react';
 import { HackathonInput } from '../types';
 import { apiService } from '../services/api';
 
