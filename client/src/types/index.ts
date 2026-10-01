@@ -242,3 +242,102 @@ export interface FormField {
   maxLength?: number;
   rows?: number;
 }
+
+// Hackathon Mode types
+export interface HackathonInput {
+  ideaTitle: string;
+  ideaDescription: string;
+  targetMarket?: string;
+  duration: '12' | '24' | '36' | '48';
+  track?: string;
+  teamSize: number;
+  teamSkills: string[];
+}
+
+export interface HackathonRealityCheck {
+  whatMakesThisHard: string;
+  whyJudgesMightPass: string;
+  winningTwist: string;
+}
+
+export interface HackathonGoldenDemo {
+  theOneFeature: string;
+  whyThisWins: string;
+  demoFlow: string[];
+  skipThese: string[];
+  mockThese: string[];
+}
+
+export interface HackathonToolkitNeed {
+  category: string;
+  reason: string;
+}
+
+export interface HackathonToolkitTool {
+  name: string;
+  tags: string[];
+  setupTime: string;
+  freeTier: string;
+  bestFor: string[];
+  notGreatFor: string[];
+  docsUrl: string;
+  quickstartUrl: string;
+  oneLiner: string;
+}
+
+export interface HackathonToolkitCategory {
+  category: string;
+  label: string;
+  icon: string;
+  reason: string;
+  tools: HackathonToolkitTool[];
+}
+
+export interface HackathonPitchSection {
+  duration: string;
+  script: string;
+}
+
+export interface HackathonPitchScript {
+  hook: HackathonPitchSection;
+  demo: HackathonPitchSection;
+  tech: HackathonPitchSection;
+  close: HackathonPitchSection;
+}
+
+export interface HackathonJudgeQA {
+  question: string;
+  answer: string;
+}
+
+export interface HackathonChecklistItem {
+  task: string;
+  timeEstimate: string;
+  phase: 'setup' | 'build' | 'polish' | 'pitch';
+}
+
+export interface HackathonDevpostDraft {
+  inspiration: string;
+  whatItDoes: string;
+  howWeBuiltIt: string;
+  whatsNext: string;
+}
+
+export interface HackathonAnalysisResult {
+  realityCheck: HackathonRealityCheck;
+  goldenDemo: HackathonGoldenDemo;
+  toolkitNeeds: HackathonToolkitNeed[];
+  pitchScript: HackathonPitchScript;
+  judgeQuestions: HackathonJudgeQA[];
+  buildChecklist: HackathonChecklistItem[];
+  devpostDraft: HackathonDevpostDraft;
+  toolkit: HackathonToolkitCategory[];
+  teamNotes: string[];
+}
+
+export interface HackathonAnalysisResponse {
+  success: boolean;
+  analysisId: string;
+  data: HackathonAnalysisResult;
+  timestamp: string;
+}

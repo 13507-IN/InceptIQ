@@ -29,6 +29,8 @@ import CookiePolicy from './pages/CookiePolicy';
 import SharedResults from './pages/SharedResults';
 import ScoreTrends from './pages/ScoreTrends';
 import Notifications from './pages/Notifications';
+import HackathonAnalysis from './pages/HackathonAnalysis';
+import HackathonWarRoom from './pages/HackathonWarRoom';
 import './App.css';
 
 const isInvestorPath = (path: string) => path === '/investor' || path.startsWith('/investor/');
@@ -112,6 +114,18 @@ function App() {
                           <AnalysisStreaming />
                         </ProtectedRoute>
                       }
+                    />
+                    <Route
+                      path="/hackathon"
+                      element={
+                        <ProtectedRoute>
+                          <HackathonAnalysis />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/hackathon/warroom/:analysisId"
+                      element={<HackathonWarRoom />}
                     />
                     <Route path="/investor" element={<InvestorLanding />} />
                     <Route path="/pricing" element={<Pricing />} />

@@ -411,6 +411,34 @@ const Home: React.FC = () => {
                 </Link>
               </Button>
             </div>
+
+            {/* Hackathon War Room Feature Highlight */}
+            <Link
+              to="/hackathon"
+              className="mt-6 block group p-4 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent hover:border-amber-400/60 hover:from-amber-500/15 transition-all shadow-lg shadow-amber-500/5 max-w-xl"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 text-lg group-hover:scale-110 transition-transform">
+                    ⚡
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                        Hackathon War Room
+                      </h4>
+                      <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        For Students
+                      </span>
+                    </div>
+                    <p className="text-xs text-sand-300 mt-0.5">
+                      Live countdown timer, golden demo scoping, curated toolkits & pitch rehearsal.
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-transform shrink-0 ml-2" />
+              </div>
+            </Link>
             <div className="mt-10 grid gap-4 sm:grid-cols-3 hero-metrics">
               {metrics.map((metric) => {
                 const MetricIcon = metric.icon;

@@ -1,0 +1,436 @@
+{
+  "version": "1.0.0",
+  "lastVerified": "2026-10-01",
+  "categories": {
+    "ai-ml": {
+      "label": "AI / Machine Learning",
+      "icon": "brain",
+      "tools": [
+        {
+          "name": "Google Gemini API",
+          "tags": ["llm", "vision", "multimodal", "free-tier", "google"],
+          "setupTime": "3 min",
+          "freeTier": "Free tier with generous rate limits for prototyping",
+          "bestFor": ["Text generation", "Image understanding", "Structured JSON output", "Chat interfaces"],
+          "notGreatFor": ["Real-time audio/video processing", "Fine-tuned domain models"],
+          "docsUrl": "https://ai.google.dev/gemini-api/docs",
+          "quickstartUrl": "https://ai.google.dev/gemini-api/docs/quickstart",
+          "oneLiner": "Google's multimodal AI. Free tier is generous enough for any hackathon. Supports text, images, and structured JSON output."
+        },
+        {
+          "name": "OpenAI API",
+          "tags": ["llm", "gpt", "vision", "embeddings"],
+          "setupTime": "3 min",
+          "freeTier": "Free trial credits for new accounts",
+          "bestFor": ["Text generation", "Code generation", "Embeddings for search", "Function calling"],
+          "notGreatFor": ["Budget-constrained projects without credits", "Real-time streaming on free tier"],
+          "docsUrl": "https://platform.openai.com/docs",
+          "quickstartUrl": "https://platform.openai.com/docs/quickstart",
+          "oneLiner": "GPT-4o and GPT-4o-mini. Best-in-class for code generation and function calling. Needs API credits."
+        },
+        {
+          "name": "Hugging Face Inference API",
+          "tags": ["ml-models", "nlp", "vision", "free-tier", "open-source"],
+          "setupTime": "5 min",
+          "freeTier": "Free inference for thousands of open-source models",
+          "bestFor": ["Sentiment analysis", "Image classification", "Text summarization", "Custom ML tasks"],
+          "notGreatFor": ["Large-scale production loads", "Models requiring GPU inference"],
+          "docsUrl": "https://huggingface.co/docs/api-inference",
+          "quickstartUrl": "https://huggingface.co/docs/api-inference/quicktour",
+          "oneLiner": "Access thousands of open-source ML models for free. Great for NLP, image classification, and niche ML tasks."
+        },
+        {
+          "name": "Replicate",
+          "tags": ["ml-models", "image-gen", "api", "pay-per-use"],
+          "setupTime": "3 min",
+          "freeTier": "Free predictions for new accounts",
+          "bestFor": ["Image generation (Stable Diffusion, Flux)", "Video generation", "Running open-source models"],
+          "notGreatFor": ["Text-only LLM tasks (use Gemini/OpenAI instead)", "Budget-sensitive projects"],
+          "docsUrl": "https://replicate.com/docs",
+          "quickstartUrl": "https://replicate.com/docs/get-started/nodejs",
+          "oneLiner": "Run any open-source AI model via API. Best for image/video generation and specialized models."
+        }
+      ]
+    },
+    "auth": {
+      "label": "Authentication",
+      "icon": "shield",
+      "tools": [
+        {
+          "name": "Clerk",
+          "tags": ["auth", "oauth", "react", "nextjs", "free-tier"],
+          "setupTime": "10 min",
+          "freeTier": "10,000 monthly active users",
+          "bestFor": ["React/Next.js apps", "Pre-built sign-in UI components", "Social logins (Google, GitHub)"],
+          "notGreatFor": ["Non-JavaScript backends", "Custom auth flows"],
+          "docsUrl": "https://clerk.com/docs",
+          "quickstartUrl": "https://clerk.com/docs/quickstarts/react",
+          "oneLiner": "Drop-in auth with beautiful pre-built UI. Sign-in component works in 10 minutes with zero custom code."
+        },
+        {
+          "name": "Supabase Auth",
+          "tags": ["auth", "oauth", "postgres", "free-tier", "baas"],
+          "setupTime": "5 min",
+          "freeTier": "50,000 monthly active users",
+          "bestFor": ["When you're already using Supabase for database", "Email + social auth", "Row-level security"],
+          "notGreatFor": ["Standalone auth without Supabase database"],
+          "docsUrl": "https://supabase.com/docs/guides/auth",
+          "quickstartUrl": "https://supabase.com/docs/guides/auth/quickstarts/react",
+          "oneLiner": "Auth built into Supabase. If you're using Supabase for your database, this is a no-brainer — zero extra setup."
+        },
+        {
+          "name": "Firebase Auth",
+          "tags": ["auth", "google", "oauth", "free-tier"],
+          "setupTime": "10 min",
+          "freeTier": "Unlimited auth users (phone auth has limits)",
+          "bestFor": ["Google sign-in", "Phone number auth", "When using other Firebase services"],
+          "notGreatFor": ["Complex RBAC without custom claims", "Non-Google ecosystems"],
+          "docsUrl": "https://firebase.google.com/docs/auth",
+          "quickstartUrl": "https://firebase.google.com/docs/auth/web/start",
+          "oneLiner": "Google's auth service. Unlimited free users. Pairs naturally with Firestore and other Firebase services."
+        }
+      ]
+    },
+    "database": {
+      "label": "Database",
+      "icon": "database",
+      "tools": [
+        {
+          "name": "Supabase",
+          "tags": ["postgres", "realtime", "auth", "storage", "free-tier", "baas"],
+          "setupTime": "5 min",
+          "freeTier": "500 MB database, 1 GB file storage, 50K monthly active users, 2 projects",
+          "bestFor": ["Full-stack apps needing DB + auth + storage", "Realtime subscriptions", "SQL/relational data"],
+          "notGreatFor": ["Document/NoSQL patterns", "Projects needing more than 2 free projects"],
+          "docsUrl": "https://supabase.com/docs",
+          "quickstartUrl": "https://supabase.com/docs/guides/getting-started/quickstarts/reactjs",
+          "oneLiner": "Postgres + Auth + Storage + Realtime in one dashboard. The single fastest way to get a complete backend at a hackathon."
+        },
+        {
+          "name": "Firebase / Firestore",
+          "tags": ["nosql", "realtime", "google", "free-tier"],
+          "setupTime": "5 min",
+          "freeTier": "1 GB storage, 50K reads/day, 20K writes/day",
+          "bestFor": ["Real-time chat apps", "NoSQL / document data", "Quick prototyping without schema"],
+          "notGreatFor": ["Complex queries and joins", "Relational data", "Large aggregations"],
+          "docsUrl": "https://firebase.google.com/docs/firestore",
+          "quickstartUrl": "https://firebase.google.com/docs/firestore/quickstart",
+          "oneLiner": "NoSQL database with real-time sync. No schema needed — just throw JSON in and query it. Great for chat and live data."
+        },
+        {
+          "name": "MongoDB Atlas",
+          "tags": ["nosql", "document", "free-tier", "mongoose"],
+          "setupTime": "5 min",
+          "freeTier": "512 MB storage, shared cluster",
+          "bestFor": ["Document-style data", "Flexible schemas", "Node.js + Mongoose stack"],
+          "notGreatFor": ["Relational data with joins", "Transactions across collections"],
+          "docsUrl": "https://www.mongodb.com/docs/atlas/",
+          "quickstartUrl": "https://www.mongodb.com/docs/atlas/getting-started/",
+          "oneLiner": "Free MongoDB cluster in the cloud. Flexible document storage. Pairs perfectly with Mongoose in Node.js."
+        },
+        {
+          "name": "Neon",
+          "tags": ["postgres", "serverless", "free-tier", "sql"],
+          "setupTime": "3 min",
+          "freeTier": "512 MB storage, 1 project, autoscaling",
+          "bestFor": ["Serverless Postgres", "Vercel/Next.js projects", "SQL purists"],
+          "notGreatFor": ["Always-on connections (it auto-sleeps)", "Projects needing multiple databases"],
+          "docsUrl": "https://neon.tech/docs",
+          "quickstartUrl": "https://neon.tech/docs/get-started-with-neon/signing-up",
+          "oneLiner": "Serverless Postgres that auto-scales and auto-sleeps. Perfect for Vercel deployments. 3-minute setup."
+        }
+      ]
+    },
+    "deployment": {
+      "label": "Deployment & Hosting",
+      "icon": "rocket",
+      "tools": [
+        {
+          "name": "Vercel",
+          "tags": ["hosting", "nextjs", "react", "serverless", "free-tier"],
+          "setupTime": "2 min",
+          "freeTier": "Unlimited sites, 100 GB bandwidth, serverless functions",
+          "bestFor": ["React / Next.js apps", "Instant GitHub deploys", "Serverless API routes"],
+          "notGreatFor": ["Long-running backend processes", "WebSocket servers", "Non-JS backends"],
+          "docsUrl": "https://vercel.com/docs",
+          "quickstartUrl": "https://vercel.com/docs/getting-started-with-vercel",
+          "oneLiner": "Push to GitHub → auto-deploys in 30 seconds. The fastest way to get a live URL for your hackathon project."
+        },
+        {
+          "name": "Netlify",
+          "tags": ["hosting", "static", "serverless", "free-tier"],
+          "setupTime": "2 min",
+          "freeTier": "100 GB bandwidth, 300 build minutes/month",
+          "bestFor": ["Static sites", "JAMstack apps", "Form handling"],
+          "notGreatFor": ["Server-rendered apps", "Complex API backends"],
+          "docsUrl": "https://docs.netlify.com/",
+          "quickstartUrl": "https://docs.netlify.com/get-started/",
+          "oneLiner": "Drag-and-drop deploy or GitHub integration. Great for static sites and simple serverless functions."
+        },
+        {
+          "name": "Railway",
+          "tags": ["hosting", "backend", "docker", "databases", "free-tier"],
+          "setupTime": "5 min",
+          "freeTier": "Trial credit for new users, $5/month hobby plan",
+          "bestFor": ["Node.js/Python backends", "Docker containers", "Backend + database combo"],
+          "notGreatFor": ["Static frontend hosting (use Vercel instead)", "Budget-zero projects"],
+          "docsUrl": "https://docs.railway.com/",
+          "quickstartUrl": "https://docs.railway.com/getting-started",
+          "oneLiner": "Deploy any backend in minutes. Supports Node, Python, Go, Docker. Includes built-in Postgres and Redis."
+        },
+        {
+          "name": "Render",
+          "tags": ["hosting", "backend", "static", "free-tier"],
+          "setupTime": "5 min",
+          "freeTier": "750 hours/month for web services, static sites free",
+          "bestFor": ["Express/Node.js backends", "Full-stack apps", "Free static site hosting"],
+          "notGreatFor": ["Free tier spins down after inactivity (cold starts)"],
+          "docsUrl": "https://docs.render.com/",
+          "quickstartUrl": "https://docs.render.com/deploy-node-express-app",
+          "oneLiner": "Free hosting for backends and static sites. Cold starts on free tier but great for hackathon demos."
+        }
+      ]
+    },
+    "ui-framework": {
+      "label": "UI Frameworks & Components",
+      "icon": "palette",
+      "tools": [
+        {
+          "name": "shadcn/ui",
+          "tags": ["react", "tailwind", "components", "accessible", "free"],
+          "setupTime": "5 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["React + Tailwind projects", "Professional-looking UI fast", "Accessible components"],
+          "notGreatFor": ["Non-React projects", "Projects not using Tailwind"],
+          "docsUrl": "https://ui.shadcn.com/docs",
+          "quickstartUrl": "https://ui.shadcn.com/docs/installation",
+          "oneLiner": "Copy-paste React components built on Tailwind. Looks professional with zero design skills. Best UI kit for hackathons."
+        },
+        {
+          "name": "Tailwind CSS",
+          "tags": ["css", "utility-first", "responsive", "free"],
+          "setupTime": "2 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["Rapid UI prototyping", "Responsive design", "Consistent styling"],
+          "notGreatFor": ["Teams that prefer traditional CSS", "Very small bundle size requirements"],
+          "docsUrl": "https://tailwindcss.com/docs",
+          "quickstartUrl": "https://tailwindcss.com/docs/installation",
+          "oneLiner": "Utility-first CSS framework. Style anything without writing CSS files. The industry standard for rapid UI development."
+        },
+        {
+          "name": "Chakra UI",
+          "tags": ["react", "components", "accessible", "free"],
+          "setupTime": "5 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["React apps", "Accessible components out of the box", "Theming"],
+          "notGreatFor": ["Tailwind-based projects (different paradigm)", "Non-React projects"],
+          "docsUrl": "https://chakra-ui.com/docs/getting-started",
+          "quickstartUrl": "https://chakra-ui.com/getting-started",
+          "oneLiner": "Pre-built React components with excellent accessibility. Install and use — no styling decisions needed."
+        },
+        {
+          "name": "Material UI (MUI)",
+          "tags": ["react", "material-design", "components", "free"],
+          "setupTime": "5 min",
+          "freeTier": "Core library is free and open source",
+          "bestFor": ["Google Material Design aesthetic", "Data tables and complex forms", "Enterprise-looking UIs"],
+          "notGreatFor": ["Custom/unique design aesthetics", "Lightweight bundle requirements"],
+          "docsUrl": "https://mui.com/material-ui/getting-started/",
+          "quickstartUrl": "https://mui.com/material-ui/getting-started/installation/",
+          "oneLiner": "Google's Material Design components for React. Massive component library. Looks polished instantly."
+        }
+      ]
+    },
+    "file-storage": {
+      "label": "File & Image Storage",
+      "icon": "image",
+      "tools": [
+        {
+          "name": "Cloudinary",
+          "tags": ["images", "video", "cdn", "free-tier", "transformation"],
+          "setupTime": "5 min",
+          "freeTier": "25K transformations, 25 GB storage, 25 GB bandwidth",
+          "bestFor": ["Image upload and transformation", "Auto-optimization", "Video processing"],
+          "notGreatFor": ["General file storage (use Supabase Storage)", "Very large files"],
+          "docsUrl": "https://cloudinary.com/documentation",
+          "quickstartUrl": "https://cloudinary.com/documentation/how_to_integrate_cloudinary",
+          "oneLiner": "Upload images via API, get optimized URLs back. Auto-resizes, crops, and formats. Great for user-uploaded images."
+        },
+        {
+          "name": "Uploadthing",
+          "tags": ["file-upload", "react", "nextjs", "free-tier"],
+          "setupTime": "10 min",
+          "freeTier": "2 GB storage, 2 GB bandwidth",
+          "bestFor": ["React/Next.js file uploads", "Type-safe file handling", "Quick integration"],
+          "notGreatFor": ["Image transformation", "Non-React projects"],
+          "docsUrl": "https://docs.uploadthing.com/",
+          "quickstartUrl": "https://docs.uploadthing.com/getting-started/appdir",
+          "oneLiner": "Type-safe file uploads for React. Drag-and-drop component included. Quick setup for Next.js projects."
+        },
+        {
+          "name": "Supabase Storage",
+          "tags": ["file-storage", "s3-compatible", "free-tier"],
+          "setupTime": "3 min",
+          "freeTier": "1 GB storage (included with Supabase free tier)",
+          "bestFor": ["When already using Supabase", "S3-compatible storage", "Public/private file buckets"],
+          "notGreatFor": ["Image transformation (use Cloudinary)", "Standalone file storage without Supabase"],
+          "docsUrl": "https://supabase.com/docs/guides/storage",
+          "quickstartUrl": "https://supabase.com/docs/guides/storage/quickstart",
+          "oneLiner": "File storage built into Supabase. If you're already on Supabase, it's free and requires zero extra setup."
+        }
+      ]
+    },
+    "maps-location": {
+      "label": "Maps & Location",
+      "icon": "map-pin",
+      "tools": [
+        {
+          "name": "Mapbox",
+          "tags": ["maps", "geocoding", "free-tier", "customizable"],
+          "setupTime": "10 min",
+          "freeTier": "50,000 map loads/month, 100,000 geocoding requests",
+          "bestFor": ["Custom-styled maps", "Geocoding/search", "Navigation"],
+          "notGreatFor": ["Street View imagery", "Very simple use cases (might be overkill)"],
+          "docsUrl": "https://docs.mapbox.com/",
+          "quickstartUrl": "https://docs.mapbox.com/mapbox-gl-js/guides/",
+          "oneLiner": "Beautiful, customizable maps with generous free tier. Better looking than Google Maps and easier to style."
+        },
+        {
+          "name": "Leaflet",
+          "tags": ["maps", "open-source", "lightweight", "free"],
+          "setupTime": "5 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["Simple map displays", "Lightweight projects", "Open-source requirement"],
+          "notGreatFor": ["Turn-by-turn navigation", "Advanced 3D maps"],
+          "docsUrl": "https://leafletjs.com/reference.html",
+          "quickstartUrl": "https://leafletjs.com/examples/quick-start/",
+          "oneLiner": "Lightweight open-source maps. No API key needed for basic maps. Just works with OpenStreetMap tiles."
+        }
+      ]
+    },
+    "communication": {
+      "label": "Email & Messaging",
+      "icon": "mail",
+      "tools": [
+        {
+          "name": "Resend",
+          "tags": ["email", "transactional", "react-email", "free-tier"],
+          "setupTime": "5 min",
+          "freeTier": "100 emails/day, 3,000 emails/month",
+          "bestFor": ["Transactional emails", "React Email templates", "Simple API"],
+          "notGreatFor": ["Marketing email campaigns", "Bulk sending"],
+          "docsUrl": "https://resend.com/docs/introduction",
+          "quickstartUrl": "https://resend.com/docs/send-with-nodejs",
+          "oneLiner": "Send emails with 3 lines of code. Beautiful React Email templates. The simplest email API for hackathons."
+        },
+        {
+          "name": "Twilio",
+          "tags": ["sms", "voice", "whatsapp", "trial-credit"],
+          "setupTime": "10 min",
+          "freeTier": "Trial credit for new accounts (enough for a hackathon demo)",
+          "bestFor": ["SMS notifications", "Voice calls", "WhatsApp integration"],
+          "notGreatFor": ["Budget-zero projects after trial", "Simple email (use Resend)"],
+          "docsUrl": "https://www.twilio.com/docs",
+          "quickstartUrl": "https://www.twilio.com/docs/messaging/quickstart/node",
+          "oneLiner": "SMS, voice, and WhatsApp APIs. Trial credit is enough for a hackathon demo. Standard for communication features."
+        }
+      ]
+    },
+    "realtime": {
+      "label": "Realtime & WebSockets",
+      "icon": "zap",
+      "tools": [
+        {
+          "name": "Socket.io",
+          "tags": ["websockets", "realtime", "open-source", "free"],
+          "setupTime": "10 min",
+          "freeTier": "Completely free and open source (self-hosted)",
+          "bestFor": ["Chat apps", "Live updates", "Multiplayer games", "Collaborative features"],
+          "notGreatFor": ["Serverless deployments (needs persistent server)", "Simple polling use cases"],
+          "docsUrl": "https://socket.io/docs/v4/",
+          "quickstartUrl": "https://socket.io/get-started/chat",
+          "oneLiner": "The standard for real-time communication. Chat apps, live dashboards, multiplayer — if it needs to be live, use Socket.io."
+        },
+        {
+          "name": "Supabase Realtime",
+          "tags": ["realtime", "postgres", "free-tier"],
+          "setupTime": "3 min",
+          "freeTier": "Included with Supabase free tier",
+          "bestFor": ["Live database changes", "Presence (who's online)", "When already using Supabase"],
+          "notGreatFor": ["Complex pub/sub patterns", "Non-Supabase databases"],
+          "docsUrl": "https://supabase.com/docs/guides/realtime",
+          "quickstartUrl": "https://supabase.com/docs/guides/realtime/quickstart",
+          "oneLiner": "Listen to database changes in real-time. If you're on Supabase, realtime is already built in — just subscribe."
+        },
+        {
+          "name": "Pusher",
+          "tags": ["realtime", "channels", "free-tier", "hosted"],
+          "setupTime": "5 min",
+          "freeTier": "200K messages/day, 100 concurrent connections",
+          "bestFor": ["Simple notifications", "Live updates without managing WebSocket servers"],
+          "notGreatFor": ["High-concurrency apps on free tier", "Complex event streaming"],
+          "docsUrl": "https://pusher.com/docs/channels/",
+          "quickstartUrl": "https://pusher.com/docs/channels/getting_started/javascript/",
+          "oneLiner": "Hosted realtime messaging. No WebSocket server to manage. Send events from backend, receive in frontend."
+        }
+      ]
+    },
+    "starter-template": {
+      "label": "Starter Templates & Frameworks",
+      "icon": "terminal",
+      "tools": [
+        {
+          "name": "Vite + React",
+          "tags": ["react", "fast", "typescript", "free"],
+          "setupTime": "1 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["Single-page React apps", "Fast development server", "TypeScript support"],
+          "notGreatFor": ["Server-side rendering (use Next.js)", "Full-stack apps without separate backend"],
+          "docsUrl": "https://vite.dev/guide/",
+          "quickstartUrl": "https://vite.dev/guide/#scaffolding-your-first-vite-project",
+          "oneLiner": "Create a React app in 30 seconds: npm create vite@latest. Lightning-fast hot reload. The modern replacement for CRA."
+        },
+        {
+          "name": "Next.js",
+          "tags": ["react", "fullstack", "ssr", "api-routes", "free"],
+          "setupTime": "2 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["Full-stack React apps", "API routes (no separate backend)", "SEO-friendly pages"],
+          "notGreatFor": ["Simple SPAs without SSR needs", "Teams unfamiliar with file-based routing"],
+          "docsUrl": "https://nextjs.org/docs",
+          "quickstartUrl": "https://nextjs.org/docs/getting-started/installation",
+          "oneLiner": "Full-stack React framework. Frontend + API routes in one project. Deploys instantly on Vercel."
+        },
+        {
+          "name": "Create T3 App",
+          "tags": ["nextjs", "typescript", "prisma", "trpc", "tailwind", "free"],
+          "setupTime": "3 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["Type-safe full-stack apps", "Teams comfortable with TypeScript", "Next.js + Prisma + tRPC stack"],
+          "notGreatFor": ["Beginners (has learning curve)", "Simple frontend-only projects"],
+          "docsUrl": "https://create.t3.gg/en/introduction",
+          "quickstartUrl": "https://create.t3.gg/en/installation",
+          "oneLiner": "Next.js + TypeScript + Prisma + tRPC + Tailwind in one scaffold. Type-safe from database to frontend."
+        },
+        {
+          "name": "Express.js",
+          "tags": ["backend", "nodejs", "api", "free"],
+          "setupTime": "2 min",
+          "freeTier": "Completely free and open source",
+          "bestFor": ["Custom REST APIs", "Node.js backends", "When you need full control"],
+          "notGreatFor": ["Teams without backend experience (use Supabase instead)", "Quick prototyping (more setup than BaaS)"],
+          "docsUrl": "https://expressjs.com/en/guide/routing.html",
+          "quickstartUrl": "https://expressjs.com/en/starter/hello-world.html",
+          "oneLiner": "The standard Node.js backend framework. Full control over your API. Best when you need custom server logic."
+        }
+      ]
+    }
+  },
+  "skillNotes": {
+    "no-backend": "💡 No dedicated backend dev on your team? Use Supabase or Firebase — you get a database, auth, and API without writing server code. Skip building a custom Express backend.",
+    "no-design": "💡 No designer on your team? Use shadcn/ui or Chakra UI — pre-built components that look professional with zero design work. Don't waste hours on custom CSS.",
+    "no-frontend": "💡 No dedicated frontend dev? Use Next.js with shadcn/ui — the file-based routing and pre-built components minimize frontend complexity.",
+    "no-ml": "💡 No ML/AI specialist? Use the Gemini API or OpenAI API with structured JSON output — you don't need to train models. Just send prompts and parse responses.",
+    "solo": "💡 You're hacking solo! Use Supabase (database + auth + storage in one) + Vercel (instant deploys) + shadcn/ui (instant UI). Minimize the number of services you manage."
+  }
+}

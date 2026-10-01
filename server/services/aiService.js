@@ -3,12 +3,14 @@ const grokService = require('./grokService');
 
 class AIService {
     async _tryGrok(method, ...args) {
-        if (grokService.isAvailable()) {
+        if (grokService.isAvailable() && typeof grokService[method] === 'function') {
             try {
                 return await grokService[method](...args);
             } catch (error) {
                 console.warn(`Grok ${method} failed, falling back to Gemini:`, error.message);
             }
+        } else if (grokService.isAvailable()) {
+            console.log(`Grok does not implement ${method}. Using Gemini.`);
         } else {
             console.log('Grok not configured (GROK_API_KEY not set). Using Gemini.');
         }
@@ -41,6 +43,14 @@ class AIService {
 
     async generateVentureFollowUp(ideaData, stage, progressNotes) {
         return this._tryGrok('generateVentureFollowUp', ideaData, stage, progressNotes);
+    }
+
+    async analyzeHackathonIdea(ideaData, hackathonData) {
+        return this._tryGrok('analyzeHackathonIdea', ideaData, hackathonData);
+    }
+
+    async analyzeHackathonIdeaStream(ideaData, hackathonData, onChunk) {
+        return this._tryGrok('analyzeHackathonIdeaStream', ideaData, hackathonData, onChunk);
     }
 }
 

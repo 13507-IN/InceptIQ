@@ -80,6 +80,19 @@ const Header: React.FC = () => {
                 </Link>
 
                 <Link
+                  to="/hackathon"
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${isActive('/hackathon') || location.pathname.startsWith('/hackathon/')
+                      ? 'text-amber-300 bg-amber-500/20 border border-amber-400/40'
+                      : 'text-amber-400/90 hover:text-amber-300 hover:bg-amber-500/10'
+                    }`}
+                >
+                  <span className="text-amber-400">⚡</span>
+                  <span className="font-semibold">Hackathon</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    New
+                  </span>
+                </Link>
+                <Link
                   to="/founder/analysis"
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${isActive('/founder/analysis')
                       ? 'text-sand-100 bg-sage-500/20 border border-sage-400/40'
@@ -192,6 +205,23 @@ const Header: React.FC = () => {
                   <div className="flex items-center space-x-2">
                     <Home className="h-4 w-4" />
                     <span>Dashboard</span>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/hackathon"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive('/hackathon')
+                      ? 'text-amber-300 bg-amber-500/20'
+                      : 'text-amber-400 hover:text-amber-300 hover:bg-amber-500/10'
+                    }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <span>⚡</span>
+                    <span className="font-semibold">Hackathon War Room</span>
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      New
+                    </span>
                   </div>
                 </Link>
 
