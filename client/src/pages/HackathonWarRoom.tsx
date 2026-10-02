@@ -408,17 +408,17 @@ const HackathonWarRoom: React.FC = () => {
       </header>
 
       {/* ─── Persistent War Room Mission Control Bar ─── */}
-      <section className="bg-gradient-to-b from-[#0a1228] to-[#070b14] border-b border-white/10 px-4 sm:px-8 py-6">
+      <section className="bg-[#070b14] border-b border-white/5 px-4 sm:px-8 py-6">
         <div className="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Left: Timer & Phase indicator */}
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <div className="flex items-center gap-3.5 bg-[#0e1733]/90 border border-white/10 rounded-2xl px-5 py-3 shadow-xl backdrop-blur-md">
-              <Clock className="w-5 h-5 text-sage-400 animate-pulse" />
+            <div className="flex items-center gap-3.5 bg-white/[0.02] border border-white/10 rounded-xl px-5 py-3 backdrop-blur-md">
+              <Clock className="w-5 h-5 text-sand-300" />
               <div>
-                <div className="text-[10px] tracking-wider uppercase font-bold text-sand-400">
+                <div className="text-[10px] tracking-wider uppercase font-semibold text-sand-400">
                   Time Remaining
                 </div>
-                <div className="text-2xl sm:text-3xl font-mono font-bold tracking-tight text-white">
+                <div className="text-2xl sm:text-3xl font-mono font-medium tracking-tight text-white">
                   {formatTime(secondsLeft)}
                 </div>
               </div>
@@ -430,7 +430,7 @@ const HackathonWarRoom: React.FC = () => {
                   className="p-2 rounded-xl hover:bg-white/10 text-sand-300 hover:text-white transition-colors"
                   title={isTimerRunning ? 'Pause Timer' : 'Start Timer'}
                 >
-                  {isTimerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 text-emerald-400" />}
+                  {isTimerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 text-white" />}
                 </button>
                 <button
                   onClick={() => resetTimer()}
@@ -443,14 +443,14 @@ const HackathonWarRoom: React.FC = () => {
             </div>
 
             {/* Current Phase Badge */}
-            <Badge variant={currentPhase.badgeVariant} className="px-3.5 py-2 text-xs font-bold gap-2">
+            <Badge variant={currentPhase.badgeVariant} className="px-3.5 py-2 text-xs font-semibold gap-2 shadow-none">
               <span>{currentPhase.icon}</span>
               <span>{currentPhase.name} PHASE</span>
             </Badge>
 
             {/* Checklist Progress */}
-            <div className="text-xs text-sand-400 flex items-center gap-2 bg-[#0e1733]/60 px-3.5 py-2 rounded-xl border border-white/5">
-              <CheckSquare className="w-4 h-4 text-emerald-400" />
+            <div className="text-xs text-sand-400 flex items-center gap-2 bg-white/[0.02] px-3.5 py-2 rounded-xl border border-white/5">
+              <CheckSquare className="w-4 h-4 text-sand-300" />
               <span>
                 <strong className="text-white">{checklistStats.done}</strong> / {checklistStats.total} done
               </span>
@@ -458,7 +458,7 @@ const HackathonWarRoom: React.FC = () => {
           </div>
 
           {/* Right: Smart Proactive Mentor Message */}
-          <div className="bg-[#0e1938]/80 border border-sage-500/20 rounded-2xl px-5 py-3.5 max-w-xl shadow-lg backdrop-blur-md">
+          <div className="bg-white/[0.02] border border-white/5 rounded-xl px-5 py-3.5 max-w-xl backdrop-blur-md">
             <div className="text-xs font-bold text-sage-300 flex items-center gap-2 mb-1">
               <Sparkles className="w-3.5 h-3.5 text-sage-400" />
               <span>{currentPhase.message}</span>
@@ -484,23 +484,23 @@ const HackathonWarRoom: React.FC = () => {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="sticky top-[68px] z-30 bg-[#070b14]/95 backdrop-blur-md py-2 border-b border-white/5 mb-6">
-            <TabsList className="w-full justify-start">
-              <TabsTrigger value="reality" icon={<Zap className="w-3.5 h-3.5" />}>
+            <TabsList className="w-full justify-start bg-transparent border-none shadow-none p-0 gap-4">
+              <TabsTrigger value="reality" className="data-[state=active]:bg-white/5 data-[state=active]:text-white rounded-lg px-3 py-1.5" icon={<Zap className="w-3.5 h-3.5" />}>
                 Reality Check
               </TabsTrigger>
-              <TabsTrigger value="demo" icon={<Target className="w-3.5 h-3.5" />}>
+              <TabsTrigger value="demo" className="data-[state=active]:bg-white/5 data-[state=active]:text-white rounded-lg px-3 py-1.5" icon={<Target className="w-3.5 h-3.5" />}>
                 Golden Demo
               </TabsTrigger>
-              <TabsTrigger value="toolkit" icon={<Wrench className="w-3.5 h-3.5" />}>
+              <TabsTrigger value="toolkit" className="data-[state=active]:bg-white/5 data-[state=active]:text-white rounded-lg px-3 py-1.5" icon={<Wrench className="w-3.5 h-3.5" />}>
                 Toolkit
               </TabsTrigger>
-              <TabsTrigger value="pitch" icon={<Mic className="w-3.5 h-3.5" />}>
+              <TabsTrigger value="pitch" className="data-[state=active]:bg-white/5 data-[state=active]:text-white rounded-lg px-3 py-1.5" icon={<Mic className="w-3.5 h-3.5" />}>
                 Pitch Script
               </TabsTrigger>
-              <TabsTrigger value="qa" icon={<HelpCircle className="w-3.5 h-3.5" />}>
+              <TabsTrigger value="qa" className="data-[state=active]:bg-white/5 data-[state=active]:text-white rounded-lg px-3 py-1.5" icon={<HelpCircle className="w-3.5 h-3.5" />}>
                 Judge Q&A
               </TabsTrigger>
-              <TabsTrigger value="checklist" icon={<CheckSquare className="w-3.5 h-3.5" />}>
+              <TabsTrigger value="checklist" className="data-[state=active]:bg-white/5 data-[state=active]:text-white rounded-lg px-3 py-1.5" icon={<CheckSquare className="w-3.5 h-3.5" />}>
                 Checklist
               </TabsTrigger>
             </TabsList>
@@ -509,56 +509,57 @@ const HackathonWarRoom: React.FC = () => {
           {/* TAB 1: REALITY CHECK */}
           <TabsContent value="reality">
             <div className="space-y-6">
-              <div className="border-l-4 border-amber-400 pl-4 py-1">
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-amber-400" />
+              <div className="border-l-2 border-white/20 pl-4 py-1">
+                <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Zap className="w-5 h-5 text-white/50" />
                   The Honest Reality Check
                 </h2>
-                <p className="text-xs text-sand-400">
+                <p className="text-xs text-sand-400 mt-1">
                   No sugar-coating. What makes this idea hard to win with, and the exact twist you need to stand out.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {/* What Makes This Hard */}
-                <Card variant="default" className="p-6 flex flex-col justify-between hover:border-white/20 transition-all">
+                <Card variant="glass" className="p-6 flex flex-col justify-between hover:bg-white/[0.04] transition-all border-white/5">
                   <div>
-                    <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4">
-                      <ShieldAlert className="w-5 h-5" />
+                    <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 mb-5">
+                      <ShieldAlert className="w-4 h-4" />
                     </div>
-                    <CardTitle className="text-base mb-2">What Makes This Hard</CardTitle>
-                    <p className="text-xs sm:text-sm text-sand-300 leading-relaxed">
+                    <CardTitle className="text-base mb-3 font-medium text-white/90">What Makes This Hard</CardTitle>
+                    <p className="text-xs sm:text-sm text-sand-300/80 leading-relaxed">
                       {data.realityCheck?.whatMakesThisHard}
                     </p>
                   </div>
                 </Card>
 
                 {/* Why Judges Might Pass */}
-                <Card variant="default" className="p-6 flex flex-col justify-between hover:border-white/20 transition-all">
+                <Card variant="glass" className="p-6 flex flex-col justify-between hover:bg-white/[0.04] transition-all border-white/5">
                   <div>
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
-                      <AlertTriangle className="w-5 h-5" />
+                    <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 mb-5">
+                      <AlertTriangle className="w-4 h-4" />
                     </div>
-                    <CardTitle className="text-base mb-2">Why Judges Might Pass</CardTitle>
-                    <p className="text-xs sm:text-sm text-sand-300 leading-relaxed">
+                    <CardTitle className="text-base mb-3 font-medium text-white/90">Why Judges Might Pass</CardTitle>
+                    <p className="text-xs sm:text-sm text-sand-300/80 leading-relaxed">
                       {data.realityCheck?.whyJudgesMightPass}
                     </p>
                   </div>
                 </Card>
 
                 {/* Your Winning Twist */}
-                <Card variant="elevated" className="p-6 flex flex-col justify-between border-sage-500/30 bg-gradient-to-br from-sage-950/30 via-[#0e1733] to-[#0e1733] hover:border-sage-500/50 transition-all">
+                <Card variant="glass" className="p-6 flex flex-col justify-between bg-white/[0.04] border-white/10 hover:bg-white/[0.06] transition-all">
                   <div>
-                    <div className="w-9 h-9 rounded-xl bg-sage-500/15 border border-sage-500/30 flex items-center justify-center text-sage-300 mb-4">
-                      <Lightbulb className="w-5 h-5" />
+                    <div className="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white mb-5 shadow-sm shadow-white/5">
+                      <Lightbulb className="w-4 h-4" />
                     </div>
-                    <CardTitle className="text-base text-sage-200 mb-2">Your Winning Twist</CardTitle>
+                    <CardTitle className="text-base text-white mb-3 font-semibold">Your Winning Twist</CardTitle>
                     <p className="text-xs sm:text-sm text-sand-100 leading-relaxed font-medium">
                       {data.realityCheck?.winningTwist}
                     </p>
                   </div>
-                  <div className="mt-5 pt-3 border-t border-sage-500/20 text-xs text-sage-300 font-semibold flex items-center gap-1.5">
-                    <span>💡 Base your entire demo on this single twist</span>
+                  <div className="mt-5 pt-4 border-t border-white/10 text-xs text-white/60 font-medium flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+                    <span>Base your entire demo on this twist</span>
                   </div>
                 </Card>
               </div>
@@ -568,45 +569,46 @@ const HackathonWarRoom: React.FC = () => {
           {/* TAB 2: GOLDEN DEMO */}
           <TabsContent value="demo">
             <div className="space-y-6">
-              <div className="border-l-4 border-emerald-400 pl-4 py-1">
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Target className="w-5 h-5 text-emerald-400" />
+              <div className="border-l-2 border-white/20 pl-4 py-1">
+                <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Target className="w-5 h-5 text-white/50" />
                   The Golden Demo Strategy
                 </h2>
-                <p className="text-xs text-sand-400">
+                <p className="text-xs text-sand-400 mt-1">
                   Judges give you 2-3 minutes. This is the exact screen to build, flow to click, and features to brutally cut.
                 </p>
               </div>
 
               {/* The One Feature Hero Card */}
-              <Card variant="elevated" className="p-7 border-sage-500/30 bg-gradient-to-br from-[#0c1633] via-[#0e1a3d] to-[#0a1228] shadow-2xl">
-                <div className="text-xs font-bold text-sage-400 uppercase tracking-wider mb-2">
-                  🎯 The Single Feature That Wins
+              <Card variant="glass" className="p-7 border-white/10 bg-white/[0.04] shadow-sm">
+                <div className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white/70"></span>
+                  The Single Feature That Wins
                 </div>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-3">
+                <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 tracking-tight">
                   {data.goldenDemo?.theOneFeature}
                 </h3>
-                <p className="text-sm text-sand-300 leading-relaxed max-w-3xl">
+                <p className="text-sm text-sand-300/80 leading-relaxed max-w-3xl">
                   {data.goldenDemo?.whyThisWins}
                 </p>
               </Card>
 
               {/* Demo Flow Steps */}
-              <Card variant="default" className="p-6">
-                <CardTitle className="text-base mb-4 flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-400" />
+              <Card variant="glass" className="p-6 border-white/5 bg-transparent">
+                <CardTitle className="text-base mb-5 flex items-center gap-2 font-medium text-white/90">
+                  <Flame className="w-4 h-4 text-white/40" />
                   Your 60-Second Demo Click Flow
                 </CardTitle>
                 <div className="space-y-3">
                   {data.goldenDemo?.demoFlow?.map((step, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-3.5 bg-black/30 border border-white/5 rounded-xl p-4 hover:border-white/15 transition-all"
+                      className="flex items-start gap-4 bg-white/[0.02] border border-white/5 rounded-xl p-4 hover:bg-white/[0.04] transition-all"
                     >
-                      <div className="w-7 h-7 rounded-lg bg-sage-500/20 border border-sage-400/40 text-sage-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="w-6 h-6 rounded-full bg-white/5 border border-white/10 text-white/70 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                         {idx + 1}
                       </div>
-                      <div className="text-xs sm:text-sm text-sand-200 leading-relaxed font-mono">
+                      <div className="text-xs sm:text-sm text-sand-200 leading-relaxed">
                         {step}
                       </div>
                     </div>
@@ -617,15 +619,15 @@ const HackathonWarRoom: React.FC = () => {
               {/* Scope Cutter: Skip vs Mock */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Skip These */}
-                <Card variant="default" className="p-6 border-rose-500/20">
-                  <CardTitle className="text-base text-rose-300 mb-3 flex items-center gap-2">
-                    <span className="text-rose-400">❌</span>
+                <Card variant="glass" className="p-6 border-rose-500/10 bg-rose-500/[0.02]">
+                  <CardTitle className="text-base text-rose-200/90 mb-4 flex items-center gap-2 font-medium">
+                    <span className="text-rose-400/70 text-sm">✕</span>
                     Do NOT Build These (Scope Creep)
                   </CardTitle>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-3">
                     {data.goldenDemo?.skipThese?.map((item, idx) => (
-                      <li key={idx} className="text-xs sm:text-sm text-sand-400 flex items-start gap-2.5">
-                        <span className="text-rose-500 font-bold shrink-0">•</span>
+                      <li key={idx} className="text-xs sm:text-sm text-sand-300/80 flex items-start gap-2.5">
+                        <span className="text-rose-500/50 font-bold shrink-0 mt-0.5">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -633,15 +635,16 @@ const HackathonWarRoom: React.FC = () => {
                 </Card>
 
                 {/* Mock These */}
-                <Card variant="default" className="p-6 border-amber-500/20">
-                  <CardTitle className="text-base text-amber-300 mb-3 flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-amber-400" />
+                <Card variant="glass" className="p-6 border-amber-500/10 bg-amber-500/[0.02]">
+                  <CardTitle className="text-base text-amber-200/90 mb-4 flex items-center gap-2 font-medium">
+                    <Wrench className="w-4 h-4 text-amber-400/70" />
                     Fake / Hardcode These
+
                   </CardTitle>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-3">
                     {data.goldenDemo?.mockThese?.map((item, idx) => (
-                      <li key={idx} className="text-xs sm:text-sm text-sand-400 flex items-start gap-2.5">
-                        <span className="text-amber-400 font-bold shrink-0">•</span>
+                      <li key={idx} className="text-xs sm:text-sm text-sand-300/80 flex items-start gap-2.5">
+                        <span className="text-amber-500/50 font-bold shrink-0 mt-0.5">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -654,12 +657,12 @@ const HackathonWarRoom: React.FC = () => {
           {/* TAB 3: TOOLKIT */}
           <TabsContent value="toolkit">
             <div className="space-y-6">
-              <div className="border-l-4 border-blue-400 pl-4 py-1">
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Wrench className="w-5 h-5 text-blue-400" />
+              <div className="border-l-2 border-white/20 pl-4 py-1">
+                <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Wrench className="w-5 h-5 text-white/50" />
                   Curated Hackathon Toolkit
                 </h2>
-                <p className="text-xs text-sand-400">
+                <p className="text-xs text-sand-400 mt-1">
                   Human-verified tools selected for your specific project. Real documentation, setup times, and free tier limits.
                 </p>
               </div>
@@ -670,9 +673,9 @@ const HackathonWarRoom: React.FC = () => {
                   {data.teamNotes.map((note, idx) => (
                     <div
                       key={idx}
-                      className="bg-blue-950/40 border border-blue-500/30 rounded-xl px-4 py-3 text-xs text-blue-200 flex items-start gap-3 backdrop-blur-md"
+                      className="bg-white/[0.02] border border-white/10 rounded-xl px-4 py-3 text-xs text-sand-200 flex items-start gap-3 backdrop-blur-md"
                     >
-                      <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                      <Info className="w-4 h-4 text-white/40 shrink-0 mt-0.5" />
                       <span className="leading-relaxed">{note}</span>
                     </div>
                   ))}
@@ -682,7 +685,7 @@ const HackathonWarRoom: React.FC = () => {
               {/* Categorized Tools */}
               <div className="space-y-6">
                 {data.toolkit?.map((categoryGroup, idx) => (
-                  <Card key={idx} variant="default" className="p-6">
+                  <Card key={idx} variant="glass" className="p-6 bg-white/[0.01] border-white/5">
                     <div className="mb-5">
                       <div className="flex items-center gap-2.5">
                         <h3 className="text-base font-bold text-white">
@@ -758,38 +761,38 @@ const HackathonWarRoom: React.FC = () => {
           {/* TAB 4: PITCH SCRIPT */}
           <TabsContent value="pitch">
             <div className="space-y-6">
-              <div className="border-l-4 border-purple-400 pl-4 py-1 flex items-start justify-between">
+              <div className="border-l-2 border-white/20 pl-4 py-1 flex items-start justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Mic className="w-5 h-5 text-purple-400" />
+                  <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                    <Mic className="w-5 h-5 text-white/50" />
                     The 2-Minute Stage Pitch
                   </h2>
-                  <p className="text-xs text-sand-400">
+                  <p className="text-xs text-sand-400 mt-1">
                     Word-for-word rehearsable script formatted for standard hackathon judging timing.
                   </p>
                 </div>
 
                 {/* Pitch Rehearsal Stopwatch */}
-                <div className="flex items-center gap-3 bg-[#0e1733] border border-purple-500/30 rounded-xl px-4 py-2 shadow-lg">
+                <div className="flex items-center gap-3 bg-white/[0.02] border border-white/5 rounded-xl px-4 py-2 shadow-sm backdrop-blur-md">
                   <div className="text-right">
-                    <div className="text-[9px] uppercase tracking-wider text-purple-300 font-bold">
+                    <div className="text-[9px] uppercase tracking-wider text-sand-400 font-medium">
                       Practice Timer
                     </div>
-                    <div className="font-mono text-base font-bold text-white">
+                    <div className="font-mono text-base font-medium text-white">
                       {formatPitchTime(pitchTimerLeft)}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 border-l border-white/10 pl-3 ml-1">
                     <button
                       onClick={togglePitchTimer}
-                      className="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white transition-colors"
+                      className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
                       title={isPitchTimerRunning ? 'Pause' : 'Start'}
                     >
                       {isPitchTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     </button>
                     <button
                       onClick={resetPitchTimer}
-                      className="p-1.5 rounded-lg hover:bg-white/10 text-sand-300 transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-white/10 text-sand-400 hover:text-white transition-colors"
                       title="Reset"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -806,14 +809,14 @@ const HackathonWarRoom: React.FC = () => {
                   { title: 'The Tech Architecture', badge: data.pitchScript?.tech?.duration || '1:15–1:45', text: data.pitchScript?.tech?.script, variant: 'blue' as const },
                   { title: 'The Close', badge: data.pitchScript?.close?.duration || '1:45–2:00', text: data.pitchScript?.close?.script, variant: 'purple' as const }
                 ].map((section, idx) => (
-                  <Card key={idx} variant="default" className="p-6 relative group">
-                    <div className="flex items-center justify-between mb-3">
+                  <Card key={idx} variant="glass" className="p-6 relative group border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all">
+                    <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-bold text-white uppercase tracking-wider">
+                        <span className="text-xs font-semibold text-white/90 uppercase tracking-wider">
                           {section.title}
                         </span>
-                        <Badge variant={section.variant} className="text-[10px] font-mono">
-                          ⏱️ {section.badge}
+                        <Badge variant={section.variant} className="text-[10px] font-mono shadow-none">
+                          <span className="opacity-70 mr-1">⏱️</span> {section.badge}
                         </Badge>
                       </div>
                       <button
@@ -821,10 +824,10 @@ const HackathonWarRoom: React.FC = () => {
                         className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-white/10 text-sand-400 hover:text-white"
                         title="Copy section"
                       >
-                        {copiedSection === `pitch_${idx}` ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                        {copiedSection === `pitch_${idx}` ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
                       </button>
                     </div>
-                    <p className="text-xs sm:text-sm text-sand-100 leading-relaxed font-sans">
+                    <p className="text-xs sm:text-sm text-sand-200/90 leading-relaxed font-sans italic border-l border-white/10 pl-4">
                       "{section.text}"
                     </p>
                   </Card>
@@ -860,25 +863,25 @@ const HackathonWarRoom: React.FC = () => {
           {/* TAB 5: JUDGE Q&A */}
           <TabsContent value="qa">
             <div className="space-y-6">
-              <div className="border-l-4 border-rose-400 pl-4 py-1">
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5 text-rose-400" />
+              <div className="border-l-2 border-white/20 pl-4 py-1">
+                <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <HelpCircle className="w-5 h-5 text-white/50" />
                   Judge Trap Questions & Direct Answers
                 </h2>
-                <p className="text-xs text-sand-400">
+                <p className="text-xs text-sand-400 mt-1">
                   Judges will ask these. Rehearse these crisp 2-sentence answers so your team looks confident and prepared.
                 </p>
               </div>
 
               <div className="space-y-4">
                 {data.judgeQuestions?.map((qa, idx) => (
-                  <Card key={idx} variant="default" className="p-6">
-                    <div className="flex items-start justify-between gap-4 mb-3">
+                  <Card key={idx} variant="glass" className="p-6 bg-white/[0.01] border-white/5">
+                    <div className="flex items-start justify-between gap-4 mb-4">
                       <div className="flex items-start gap-3">
-                        <span className="w-6 h-6 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-6 h-6 rounded-full bg-white/5 border border-white/10 text-white/70 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                           Q{idx + 1}
                         </span>
-                        <h3 className="text-sm sm:text-base font-semibold text-white leading-snug">
+                        <h3 className="text-sm sm:text-base font-semibold text-white/90 leading-snug">
                           "{qa.question}"
                         </h3>
                       </div>
@@ -891,11 +894,11 @@ const HackathonWarRoom: React.FC = () => {
                       </button>
                     </div>
 
-                    <div className="ml-9 bg-[#070e24] border border-sage-500/20 rounded-xl p-4 shadow-inner">
-                      <div className="text-[10px] font-bold text-sage-400 uppercase tracking-wider mb-1.5">
+                    <div className="ml-9 bg-white/[0.02] border border-white/5 rounded-xl p-4 shadow-sm">
+                      <div className="text-[10px] font-semibold text-white/40 uppercase tracking-wider mb-2">
                         Recommended 2-Sentence Answer
                       </div>
-                      <p className="text-xs sm:text-sm text-sand-200 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-sand-200/90 leading-relaxed italic border-l border-white/10 pl-3">
                         "{qa.answer}"
                       </p>
                     </div>
@@ -908,18 +911,18 @@ const HackathonWarRoom: React.FC = () => {
           {/* TAB 6: BUILD CHECKLIST */}
           <TabsContent value="checklist">
             <div className="space-y-6">
-              <div className="border-l-4 border-cyan-400 pl-4 py-1 flex items-start justify-between">
+              <div className="border-l-2 border-white/20 pl-4 py-1 flex items-start justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <CheckSquare className="w-5 h-5 text-cyan-400" />
+                  <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                    <CheckSquare className="w-5 h-5 text-white/50" />
                     Phase-Based Build Checklist
                   </h2>
-                  <p className="text-xs text-sand-400">
+                  <p className="text-xs text-sand-400 mt-1">
                     Track your progress in hackathon hours. Check items off as your team completes them.
                   </p>
                 </div>
                 <div className="text-right">
-                  <Badge variant="sage" className="font-mono text-xs">
+                  <Badge variant="secondary" className="font-mono text-xs bg-white/5 border-white/10">
                     {checklistStats.done} of {checklistStats.total} Done
                   </Badge>
                 </div>
@@ -942,27 +945,27 @@ const HackathonWarRoom: React.FC = () => {
                       onClick={() => toggleChecklistItem(idx)}
                       className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer select-none transition-all ${
                         isChecked
-                          ? 'bg-black/20 border-white/5 opacity-50 line-through'
-                          : 'bg-[#091129] border-white/10 hover:border-white/20 hover:bg-[#0c1633]'
+                          ? 'bg-black/30 border-white/5 opacity-40 line-through'
+                          : 'bg-white/[0.01] border-white/5 hover:border-white/15 hover:bg-white/[0.03]'
                       }`}
                     >
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center gap-4">
                         <div
                           className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
                             isChecked
-                              ? 'bg-emerald-600 border-emerald-600 text-white'
-                              : 'border-white/20 bg-black/40'
+                              ? 'bg-white/20 border-white/20 text-white'
+                              : 'border-white/20 bg-black/20'
                           }`}
                         >
                           {isChecked && <Check className="w-3.5 h-3.5" />}
                         </div>
-                        <span className={`text-xs sm:text-sm font-medium ${isChecked ? 'text-sand-400' : 'text-sand-100'}`}>
+                        <span className={`text-xs sm:text-sm font-medium ${isChecked ? 'text-sand-500' : 'text-sand-100'}`}>
                           {item.task}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <Badge variant={phaseBadges[item.phase] || 'secondary'} className="uppercase text-[10px]">
+                      <div className="flex items-center gap-3 shrink-0">
+                        <Badge variant={phaseBadges[item.phase] || 'secondary'} className="uppercase text-[10px] shadow-none">
                           {item.phase}
                         </Badge>
                         <span className="text-xs text-sand-400 font-mono">
@@ -975,14 +978,14 @@ const HackathonWarRoom: React.FC = () => {
               </div>
 
               {/* The Pinned 30-Minute Rule */}
-              <Card variant="elevated" className="border-amber-500/30 bg-gradient-to-r from-amber-950/30 via-[#0e1733] to-amber-950/30 p-6">
-                <div className="flex items-start gap-3.5">
-                  <Flame className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+              <Card variant="glass" className="border-amber-500/20 bg-amber-500/[0.02] p-6 mt-6">
+                <div className="flex items-start gap-4">
+                  <Flame className="w-6 h-6 text-amber-400/80 shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-sm font-bold text-amber-300 mb-1.5">
+                    <h3 className="text-sm font-semibold text-amber-200/90 mb-2">
                       🔑 The Golden 30-Minute Rule
                     </h3>
-                    <p className="text-xs sm:text-sm text-sand-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-sand-300/80 leading-relaxed">
                       If your team has been stuck debugging the same issue for more than <strong>30 minutes</strong> — hardcode it, mock the endpoint, or skip it completely. Do not let one stubborn bug consume 4 hours of your hackathon. You can always fix it after judging if you advance.
                     </p>
                   </div>
