@@ -2,36 +2,51 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { login, signup, setToken } from '../services/auth';
 import { AuthContext } from '../contexts/AuthContext';
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight, Briefcase, Check, AlertCircle } from 'lucide-react';
-import { motion } from 'framer-motion';
-import ImageCarousel from '../components/ImageCarousel';
+import { Eye, EyeOff, Check, AlertCircle, ChevronLeft, ChevronRight, Facebook, Twitter, Linkedin, Instagram, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-// Password strength checker utility
-const getPasswordStrength = (password: string) => {
-  if (!password) return { score: 0, label: '', color: '' };
-  
-  let score = 0;
-  const hasLower = /[a-z]/.test(password);
-  const hasUpper = /[A-Z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
-  const hasSpecial = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
-  
-  if (hasLower) score++;
-  if (hasUpper) score++;
-  if (hasNumber) score++;
-  if (hasSpecial) score++;
-  if (password.length >= 12) score++;
-  
-  const labels = ['', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
-  const colors = ['', 'bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-lime-500', 'bg-green-500'];
-  
-  return { score: Math.min(score, 5), label: labels[Math.min(score, 5)], color: colors[Math.min(score, 5)] };
-};
+const CAROUSEL_SLIDES = [
+  {
+    id: 1,
+    tagline: 'Selected Works',
+    title: 'AI Startup Intelligence',
+    author: 'Andrew.ui',
+    role: 'UI & Illustration',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    image: '/login_slide_1.png'
+  },
+  {
+    id: 2,
+    tagline: 'AI Matrix',
+    title: 'Holographic Neural Engine',
+    author: 'Sarah.tech',
+    role: 'AI Product Lead',
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+    image: '/login_slide_2.png'
+  },
+  {
+    id: 3,
+    tagline: 'Venture Capital',
+    title: 'TAM & Unit Economics Radar',
+    author: 'Elena.vc',
+    role: 'Venture Architect',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+    image: '/login_slide_3.png'
+  }
+];
+
+const LANGUAGES = [
+  { code: 'EN', flag: '🇬🇧', label: 'EN' },
+  { code: 'ES', flag: '🇪🇸', label: 'ES' },
+  { code: 'FR', flag: '🇫🇷', label: 'FR' },
+  { code: 'DE', flag: '🇩🇪', label: 'DE' }
+];
 
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setAuth } = useContext(AuthContext);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -41,34 +56,38 @@ const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [selectedLang, setSelectedLang] = useState('EN');
+  const [showLangMenu, setShowLangMenu] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSent, setForgotSent] = useState(false);
+
   const isInvestorRoute = location.pathname.startsWith('/investor');
   const authRole: 'user' | 'investor' = isInvestorRoute ? 'investor' : 'user';
-  const heroTitle = authRole === 'investor' ? 'Investor Portal' : 'Welcome Back';
-  const heroSubtitle = authRole === 'investor'
-    ? 'Sign in to discover promising projects'
-    : 'Sign in to your account to continue';
-  const [acceptTerms, setAcceptTerms] = useState(false);
-  const [touched, setTouched] = useState<{[key: string]: boolean}>({});
-  
-  // Validation states
-  const passwordStrength = getPasswordStrength(password);
-  const passwordsMatch = password === confirmPassword;
-  const isPasswordValid = password.length >= 8;
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const isNameValid = name.trim().length >= 2;
-  
-  const isFormValid = mode === 'login' 
-    ? email && password 
-    : email && password && name && confirmPassword && acceptTerms && isPasswordValid && passwordsMatch && isEmailValid && isNameValid;
 
   useEffect(() => {
     setMode('login');
     setError(null);
     setShowPassword(false);
     setShowConfirmPassword(false);
-    setAcceptTerms(false);
-    setTouched({});
   }, [authRole]);
+
+  // Auto carousel slide transition
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide(prev => (prev + 1) % CAROUSEL_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const handlePrevSlide = () => {
+    setCurrentSlide(prev => (prev - 1 + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length);
+  };
+
+  const handleNextSlide = () => {
+    setCurrentSlide(prev => (prev + 1) % CAROUSEL_SLIDES.length);
+  };
 
   const getErrorMessage = (err: any) => {
     if (!err) return 'Authentication failed';
@@ -79,37 +98,24 @@ const Login: React.FC = () => {
       err;
     if (typeof candidate === 'string') return candidate;
     if (typeof candidate?.message === 'string') return candidate.message;
-    try {
-      return JSON.stringify(candidate);
-    } catch {
-      return 'Authentication failed';
-    }
+    return 'Authentication failed';
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    
-    // Validation
+
     if (mode === 'signup') {
-      if (!isNameValid) {
-        setError('Name must be at least 2 characters');
+      if (!name || name.trim().length < 2) {
+        setError('Please enter your full name');
         return;
       }
-      if (!isEmailValid) {
-        setError('Please enter a valid email address');
-        return;
-      }
-      if (!isPasswordValid) {
-        setError('Password must be at least 8 characters');
-        return;
-      }
-      if (!passwordsMatch) {
+      if (password !== confirmPassword) {
         setError('Passwords do not match');
         return;
       }
-      if (!acceptTerms) {
-        setError('You must accept the terms and conditions');
+      if (password.length < 6) {
+        setError('Password must be at least 6 characters');
         return;
       }
     } else {
@@ -118,7 +124,7 @@ const Login: React.FC = () => {
         return;
       }
     }
-    
+
     setIsLoading(true);
     try {
       const resp = mode === 'login'
@@ -137,363 +143,392 @@ const Login: React.FC = () => {
     }
   };
 
-  const toggleMode = () => {
-    setMode(mode === 'login' ? 'signup' : 'login');
-    setError(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const handleGoogleLogin = () => {
+    setToastMessage('Google Sign-In will be available in the future.');
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 3500);
   };
 
+  const handleForgotPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail) return;
+    setForgotSent(true);
+    setTimeout(() => {
+      setForgotSent(false);
+      setShowForgotModal(false);
+      setForgotEmail('');
+    }, 2500);
+  };
+
+  const slide = CAROUSEL_SLIDES[currentSlide];
+  const langObj = LANGUAGES.find(l => l.code === selectedLang) || LANGUAGES[0];
+
   return (
-    <div className="min-h-screen bg-[#0a122a] flex items-center justify-center px-4 text-sand-200">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-6xl h-screen max-h-[900px] flex gap-4"
+    <div className="min-h-screen relative overflow-hidden bg-[#e9ecf0] flex items-center justify-center p-4 md:p-10 font-sans antialiased">
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className="fixed top-6 right-6 z-50 bg-[#111827] border border-gray-700 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-semibold"
+          >
+            <Sparkles className="h-4 w-4 text-orange-400" />
+            <span>{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Outer Split Backdrop Atmosphere */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {/* Left Dark Cosmic Atmosphere */}
+        <div 
+          className="absolute left-0 top-0 w-full lg:w-7/12 h-full bg-[#080b14] bg-cover bg-center opacity-90 transition-all duration-700"
+          style={{ backgroundImage: `url(${slide.image})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-[#080b14]/85 to-[#e9ecf0]" />
+        </div>
+        {/* Top-Right Soft Light Canvas */}
+        <div className="absolute right-0 top-0 w-full lg:w-5/12 h-full bg-[#e9ecf0]" />
+      </div>
+
+      {/* Main White Card Frame Container */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+        className="relative z-10 w-full max-w-6xl bg-white p-2 md:p-2.5 rounded-[40px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.35)] flex flex-col lg:flex-row min-h-[670px]"
       >
-        {/* Left Side - Image Carousel */}
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="hidden lg:flex w-1/2 rounded-2xl overflow-hidden shadow-2xl border border-sand-200/10"
-        >
-          <ImageCarousel isInvestor={isInvestorRoute} />
-        </motion.div>
+        {/* LEFT PANEL: Cosmic Hero Showcase */}
+        <div className="relative w-full lg:w-1/2 min-h-[420px] lg:min-h-[650px] rounded-[30px] overflow-hidden p-6 md:p-8 flex flex-col justify-between select-none">
+          {/* Background Images Carousel */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={slide.id}
+              initial={{ opacity: 0, scale: 1.05 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7 }}
+              className="absolute inset-0 bg-cover bg-center"
+              style={{ backgroundImage: `url(${slide.image})` }}
+            >
+              {/* Dark Overlay Gradient */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/40" />
+            </motion.div>
+          </AnimatePresence>
 
-        {/* Right Side - Form */}
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="w-full lg:w-1/2 flex items-center justify-center"
-        >
-          <div className="relative w-full max-w-md">
-            {/* Background glow effect */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-sage-500 to-sand-200 rounded-2xl blur opacity-20 group-hover:opacity-100 transition duration-1000"></div>
-            
-            {/* Form container */}
-            <div className="relative bg-ink-800/60 backdrop-blur-xl p-8 rounded-2xl border border-sand-200/10 shadow-2xl max-h-[calc(100vh-100px)] overflow-y-auto">
-              {/* Header */}
-              <motion.div 
-                className="text-center mb-8"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
+          {/* Top Bar Overlay */}
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-white font-medium text-sm tracking-wide">
+              <Sparkles className="h-4 w-4 text-orange-400" />
+              <span>{slide.tagline}</span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
+                className="text-white text-xs font-semibold hover:text-orange-300 transition-colors"
               >
-                {authRole === 'investor' && (
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-500/15 border border-sage-400/30 text-sage-200 text-xs font-semibold mb-4">
-                    <Briefcase className="h-3.5 w-3.5" />
-                    Investor Login
-                  </div>
-                )}
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-sage-300 to-sand-200 bg-clip-text text-transparent mb-2">
-                  {mode === 'login' ? heroTitle : 'Create Account'}
-                </h2>
-                <p className="text-sand-400 text-sm leading-relaxed">
-                  {mode === 'login' 
-                    ? heroSubtitle
-                    : authRole === 'investor'
-                      ? 'Create an investor account to connect with promising founders'
-                      : 'Join our community to validate and grow your ideas'}
-                </p>
-              </motion.div>
-
-              {/* Error Message */}
-              {error && (
-                <motion.div 
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-start gap-3"
-                >
-                  <AlertCircle className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
-                  <p className="text-red-400 text-sm font-medium">{error}</p>
-                </motion.div>
-              )}
-
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-5">
-                {/* Name Field (Signup only) */}
-                {mode === 'signup' && (
-                  <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <label className="block text-sm font-semibold text-sand-200 mb-2">Full Name</label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-3.5 h-5 w-5 text-sand-500" />
-                      <input 
-                        type="text"
-                        placeholder="John Doe"
-                        value={name} 
-                        onChange={e => setName(e.target.value)}
-                        onBlur={() => setTouched({...touched, name: true})}
-                        disabled={isLoading}
-                        required
-                        className={`w-full bg-ink-900/60 border text-sand-100 placeholder-sand-500 rounded-lg py-3 pl-10 pr-4 focus:outline-none transition-all disabled:opacity-50 ${
-                          touched.name && name && !isNameValid 
-                            ? 'border-red-500/50 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                            : 'border-sand-200/10 focus:border-sage-400 focus:ring-2 focus:ring-sage-400/20'
-                        }`}
-                      />
-                      {touched.name && isNameValid && (
-                        <Check className="absolute right-3 top-3.5 h-5 w-5 text-green-400" />
-                      )}
-                    </div>
-                    {touched.name && name && !isNameValid && (
-                      <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                        <AlertCircle className="h-3 w-3" />
-                        Name must be at least 2 characters
-                      </p>
-                    )}
-                  </motion.div>
-                )}
-
-                {/* Email Field */}
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.35 }}
-                >
-                  <label className="block text-sm font-semibold text-sand-200 mb-2">Email Address</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3.5 h-5 w-5 text-sand-500" />
-                    <input 
-                      type="email"
-                      placeholder="you@example.com"
-                      value={email} 
-                      onChange={e => setEmail(e.target.value)}
-                      onBlur={() => setTouched({...touched, email: true})}
-                      disabled={isLoading}
-                      required
-                      className={`w-full bg-ink-900/60 border text-sand-100 placeholder-sand-500 rounded-lg py-3 pl-10 pr-4 focus:outline-none transition-all disabled:opacity-50 ${
-                        touched.email && email && !isEmailValid
-                          ? 'border-red-500/50 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                          : 'border-sand-200/10 focus:border-sage-400 focus:ring-2 focus:ring-sage-400/20'
-                      }`}
-                    />
-                    {touched.email && isEmailValid && (
-                      <Check className="absolute right-3 top-3.5 h-5 w-5 text-green-400" />
-                    )}
-                  </div>
-                  {touched.email && email && !isEmailValid && (
-                    <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      Please enter a valid email address
-                    </p>
-                  )}
-                </motion.div>
-
-                {/* Password Field */}
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  <label className="block text-sm font-semibold text-sand-200 mb-2">
-                    Password
-                    {mode === 'signup' && <span className="text-sand-500 ml-1 text-xs">(8+ characters)</span>}
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3.5 h-5 w-5 text-sand-500" />
-                    <input 
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="Enter your password"
-                      value={password} 
-                      onChange={e => setPassword(e.target.value)}
-                      onBlur={() => setTouched({...touched, password: true})}
-                      disabled={isLoading}
-                      required
-                      className={`w-full bg-ink-900/60 border text-sand-100 placeholder-sand-500 rounded-lg py-3 pl-10 pr-12 focus:outline-none transition-all disabled:opacity-50 ${
-                        touched.password && mode === 'signup' && password && !isPasswordValid
-                          ? 'border-red-500/50 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                          : 'border-sand-200/10 focus:border-sage-400 focus:ring-2 focus:ring-sage-400/20'
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3.5 text-sand-500 hover:text-sand-300 transition-colors disabled:opacity-50"
-                      disabled={isLoading}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-5 w-5" />
-                      ) : (
-                        <Eye className="h-5 w-5" />
-                      )}
-                    </button>
-                  </div>
-                  
-                  {/* Password strength indicator (signup only) */}
-                  {mode === 'signup' && password && (
-                    <div className="mt-3 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-sand-400">Password strength:</span>
-                        <span className={`text-xs font-semibold ${
-                          passwordStrength.score === 5 ? 'text-green-400' :
-                          passwordStrength.score === 4 ? 'text-lime-400' :
-                          passwordStrength.score === 3 ? 'text-yellow-400' :
-                          passwordStrength.score === 2 ? 'text-orange-400' :
-                          'text-red-400'
-                        }`}>
-                          {passwordStrength.label}
-                        </span>
-                      </div>
-                      <div className="w-full bg-ink-800 rounded-full h-1.5 overflow-hidden">
-                        <motion.div 
-                          className={`h-full ${passwordStrength.color}`}
-                          initial={{ width: 0 }}
-                          animate={{ width: `${(passwordStrength.score / 5) * 100}%` }}
-                          transition={{ duration: 0.3 }}
-                        />
-                      </div>
-                      <p className="text-xs text-sand-400">
-                        Include uppercase, lowercase, numbers, and special characters
-                      </p>
-                    </div>
-                  )}
-                  
-                  {touched.password && mode === 'signup' && password && !isPasswordValid && (
-                    <p className="mt-2 text-xs text-red-400 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      Password must be at least 8 characters
-                    </p>
-                  )}
-                </motion.div>
-
-                {/* Confirm Password Field (Signup only) */}
-                {mode === 'signup' && (
-                  <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.45 }}
-                  >
-                    <label className="block text-sm font-semibold text-sand-200 mb-2">Confirm Password</label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3.5 h-5 w-5 text-sand-500" />
-                      <input 
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        placeholder="Confirm your password"
-                        value={confirmPassword} 
-                        onChange={e => setConfirmPassword(e.target.value)}
-                        onBlur={() => setTouched({...touched, confirmPassword: true})}
-                        disabled={isLoading}
-                        required
-                        className={`w-full bg-ink-900/60 border text-sand-100 placeholder-sand-500 rounded-lg py-3 pl-10 pr-12 focus:outline-none transition-all disabled:opacity-50 ${
-                          touched.confirmPassword && confirmPassword && !passwordsMatch
-                            ? 'border-red-500/50 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                            : 'border-sand-200/10 focus:border-sage-400 focus:ring-2 focus:ring-sage-400/20'
-                        }`}
-                      />
-                      {touched.confirmPassword && passwordsMatch && confirmPassword && (
-                        <Check className="absolute right-12 top-3.5 h-5 w-5 text-green-400" />
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-3.5 text-sand-500 hover:text-sand-300 transition-colors disabled:opacity-50"
-                        disabled={isLoading}
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff className="h-5 w-5" />
-                        ) : (
-                          <Eye className="h-5 w-5" />
-                        )}
-                      </button>
-                    </div>
-                    {touched.confirmPassword && confirmPassword && !passwordsMatch && (
-                      <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                        <AlertCircle className="h-3 w-3" />
-                        Passwords do not match
-                      </p>
-                    )}
-                  </motion.div>
-                )}
-
-                {/* Terms & Conditions (Signup only) */}
-                {mode === 'signup' && (
-                  <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5 }}
-                    className="flex items-start gap-3 p-4 bg-sage-500/5 border border-sage-500/20 rounded-lg"
-                  >
-                    <input 
-                      type="checkbox"
-                      id="terms"
-                      checked={acceptTerms}
-                      onChange={e => setAcceptTerms(e.target.checked)}
-                      disabled={isLoading}
-                      className="w-5 h-5 mt-0.5 cursor-pointer accent-sage-400"
-                    />
-                    <label htmlFor="terms" className="text-xs text-sand-400 cursor-pointer flex-1 leading-relaxed">
-                      I agree to the <Link to="/terms" className="text-sage-300 hover:text-sage-200 underline">Terms of Service</Link> and <Link to="/privacy" className="text-sage-300 hover:text-sage-200 underline">Privacy Policy</Link>
-                    </label>
-                  </motion.div>
-                )}
-
-                {/* Submit Button */}
-                <motion.button 
-                  type="submit"
-                  disabled={isLoading || (mode === 'signup' && !isFormValid) || (mode === 'login' && (!email || !password))}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full mt-8 bg-gradient-to-r from-sage-500 to-sage-400 hover:from-sage-400 hover:to-sage-300 disabled:from-sage-600 disabled:to-sage-500 text-ink-900 font-semibold py-3.5 rounded-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {isLoading ? (
-                    <>
-                      <div className="animate-spin h-5 w-5 border-2 border-ink-900 border-t-transparent rounded-full"></div>
-                      Processing...
-                    </>
-                  ) : (
-                    <>
-                      {mode === 'login' ? 'Sign In' : 'Create Account'}
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </motion.button>
-              </form>
-
-              {/* Toggle Mode */}
-              <motion.div 
-                className="mt-8 pt-6 border-t border-sand-200/10 space-y-3"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.55 }}
+                {mode === 'login' ? 'Sign Up' : 'Sign In'}
+              </button>
+              <button
+                onClick={() => setMode('signup')}
+                className="border border-white/40 hover:border-white text-white text-xs font-semibold rounded-full px-4 py-1.5 backdrop-blur-md hover:bg-white/10 transition-all"
               >
-                <p className="text-center text-sand-400 text-sm">
-                  {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-                  <button 
-                    type="button"
-                    onClick={toggleMode}
-                    disabled={isLoading}
-                    className="text-sage-300 hover:text-sage-200 font-semibold transition-colors disabled:opacity-50"
-                  >
-                    {mode === 'login' ? 'Create one' : 'Sign in'}
-                  </button>
-                </p>
-                <div className="text-center text-xs text-sand-500 space-y-2">
-                  {authRole === 'investor' ? (
-                    <div>
-                      Looking for the founder portal?{'\u00A0'}
-                      <Link to="/login" className="text-sage-300 hover:text-sage-200 font-semibold transition-colors">
-                        Sign in as founder
-                      </Link>
-                    </div>
-                  ) : (
-                    <div>
-                      Are you an investor?{'\u00A0'}
-                      <Link to="/investor/login" className="text-sage-300 hover:text-sage-200 font-semibold transition-colors">
-                        Investor portal
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
+                Join Us
+              </button>
             </div>
           </div>
-        </motion.div>
+
+          {/* Bottom Overlay: Profile Card & Arrows */}
+          <div className="relative z-10 flex items-center justify-between pt-12">
+            <div className="flex items-center gap-3 bg-black/40 backdrop-blur-md border border-white/10 rounded-full py-1.5 pl-1.5 pr-5">
+              <img
+                src={slide.avatar}
+                alt={slide.author}
+                className="w-9 h-9 rounded-full object-cover border border-white/30"
+              />
+              <div className="text-left">
+                <p className="text-white font-bold text-xs leading-none mb-0.5">{slide.author}</p>
+                <p className="text-gray-300 text-[10px] font-medium leading-none">{slide.role}</p>
+              </div>
+            </div>
+
+            {/* Carousel Arrow Controls */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handlePrevSlide}
+                className="w-9 h-9 rounded-full border border-white/30 hover:border-white text-white flex items-center justify-center backdrop-blur-md bg-black/30 hover:bg-white/20 transition-all active:scale-95"
+                title="Previous Slide"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                onClick={handleNextSlide}
+                className="w-9 h-9 rounded-full border border-white/30 hover:border-white text-white flex items-center justify-center backdrop-blur-md bg-black/30 hover:bg-white/20 transition-all active:scale-95"
+                title="Next Slide"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT PANEL: Clean White Form */}
+        <div className="w-full lg:w-1/2 bg-white rounded-b-[30px] lg:rounded-b-none lg:rounded-r-[30px] p-8 md:p-12 flex flex-col justify-between">
+          {/* Top Row: Brand & Language Selector */}
+          <div className="flex items-center justify-between mb-6">
+            <Link to="/" className="text-2xl font-black text-gray-900 tracking-tighter hover:opacity-90 transition-opacity">
+              inceptIQ
+            </Link>
+
+            {/* Language Selector Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setShowLangMenu(!showLangMenu)}
+                className="border border-gray-200 hover:border-gray-300 rounded-full px-3.5 py-1.5 text-xs font-semibold text-gray-700 flex items-center gap-1.5 bg-gray-50/80 hover:bg-gray-100 transition-all shadow-sm"
+              >
+                <span>{langObj.flag}</span>
+                <span>{langObj.label}</span>
+                <span className="text-gray-400 text-[10px]">▼</span>
+              </button>
+
+              {showLangMenu && (
+                <div className="absolute right-0 mt-2 w-28 bg-white border border-gray-200 rounded-2xl shadow-xl z-30 overflow-hidden p-1">
+                  {LANGUAGES.map(lang => (
+                    <button
+                      key={lang.code}
+                      onClick={() => {
+                        setSelectedLang(lang.code);
+                        setShowLangMenu(false);
+                      }}
+                      className="w-full text-left px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 rounded-xl flex items-center gap-2"
+                    >
+                      <span>{lang.flag}</span>
+                      <span>{lang.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Form Content */}
+          <div className="my-auto max-w-md mx-auto w-full">
+            {/* Title & Subtitle */}
+            <div className="mb-6 text-left">
+              <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight leading-none mb-2">
+                {mode === 'login'
+                  ? (authRole === 'investor' ? 'Hi Investor' : 'Hi Founder')
+                  : 'Join Us'}
+              </h1>
+              <p className="text-gray-500 text-sm font-medium">
+                {mode === 'login' ? 'Welcome to inceptIQ' : 'Create your account to continue'}
+              </p>
+            </div>
+
+            {/* Error Banner */}
+            {error && (
+              <div className="mb-4 p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-2.5 text-red-600 text-xs font-medium">
+                <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Auth Form */}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === 'signup' && (
+                <div>
+                  <input
+                    type="text"
+                    placeholder="Full Name"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    required
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:border-[#ea4335] focus:ring-2 focus:ring-[#ea4335]/15 transition bg-gray-50/30"
+                  />
+                </div>
+              )}
+
+              <div>
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:border-[#ea4335] focus:ring-2 focus:ring-[#ea4335]/15 transition bg-gray-50/30"
+                />
+              </div>
+
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3.5 pr-11 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:border-[#ea4335] focus:ring-2 focus:ring-[#ea4335]/15 transition bg-gray-50/30"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-3.5 text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+
+              {mode === 'signup' && (
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="Confirm Password"
+                    value={confirmPassword}
+                    onChange={e => setConfirmPassword(e.target.value)}
+                    required
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3.5 pr-11 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:border-[#ea4335] focus:ring-2 focus:ring-[#ea4335]/15 transition bg-gray-50/30"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3.5 top-3.5 text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              )}
+
+              {/* Forgot Password Link */}
+              {mode === 'login' && (
+                <div className="text-right">
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotModal(true)}
+                    className="text-[#ea4335] text-xs font-semibold hover:underline"
+                  >
+                    Forgot password ?
+                  </button>
+                </div>
+              )}
+
+              {/* Divider: OR */}
+              <div className="flex items-center gap-3 my-4">
+                <div className="h-[1px] bg-gray-200 flex-1" />
+                <span className="text-xs text-gray-400 font-medium">or</span>
+                <div className="h-[1px] bg-gray-200 flex-1" />
+              </div>
+
+              {/* Google OAuth Login Button */}
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                className="w-full border border-gray-200 hover:border-gray-300 rounded-xl py-3 px-4 flex items-center justify-center gap-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50/80 transition-all shadow-sm"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                </svg>
+                <span>Login with Google</span>
+              </button>
+
+              {/* Primary Coral Red Action Button */}
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-[#ea4335] hover:bg-[#d93025] active:scale-[0.99] text-white font-bold py-3.5 rounded-full text-base transition-all shadow-md shadow-red-500/25 mt-4 disabled:opacity-60"
+              >
+                {isLoading ? 'Processing...' : (mode === 'login' ? 'Login' : 'Sign Up')}
+              </button>
+            </form>
+
+            {/* Toggle Mode Link */}
+            <p className="text-xs text-gray-500 font-medium text-center mt-5">
+              {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+              <button
+                type="button"
+                onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
+                className="text-[#ea4335] font-semibold hover:underline"
+              >
+                {mode === 'login' ? 'Sign up' : 'Sign in'}
+              </button>
+            </p>
+
+            {/* Investor / Founder Switch Route */}
+            <div className="text-center text-[11px] text-gray-400 mt-2">
+              {authRole === 'investor' ? (
+                <Link to="/login" className="hover:text-gray-600 underline">Switch to Founder Portal</Link>
+              ) : (
+                <Link to="/investor/login" className="hover:text-gray-600 underline">Switch to Investor Portal</Link>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom Social Icons Row */}
+          <div className="flex items-center justify-center gap-5 text-gray-400 mt-6 pt-4 border-t border-gray-100">
+            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-[#ea4335] transition-colors"><Facebook className="h-4 w-4" /></a>
+            <a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-[#ea4335] transition-colors"><Twitter className="h-4 w-4" /></a>
+            <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-[#ea4335] transition-colors"><Linkedin className="h-4 w-4" /></a>
+            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-[#ea4335] transition-colors"><Instagram className="h-4 w-4" /></a>
+          </div>
+        </div>
       </motion.div>
+
+      {/* Forgot Password Modal */}
+      <AnimatePresence>
+        {showForgotModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full shadow-2xl text-left"
+            >
+              <h3 className="text-xl font-extrabold text-gray-900 mb-1">Reset Password</h3>
+              <p className="text-xs text-gray-500 mb-4">Enter your email address to receive password reset instructions.</p>
+
+              {forgotSent ? (
+                <div className="p-4 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-2xl flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500" />
+                  <span>Reset link has been sent to your email!</span>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotPassword} className="space-y-4">
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={forgotEmail}
+                    onChange={e => setForgotEmail(e.target.value)}
+                    required
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-gray-900 text-sm focus:outline-none focus:border-[#ea4335]"
+                  />
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotModal(false)}
+                      className="flex-1 py-2.5 text-gray-500 text-xs font-semibold hover:text-gray-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex-1 bg-[#ea4335] hover:bg-[#d93025] text-white text-xs font-bold py-2.5 rounded-full shadow-md"
+                    >
+                      Send Link
+                    </button>
+                  </div>
+                </form>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
