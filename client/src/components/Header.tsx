@@ -80,6 +80,19 @@ const Header: React.FC = () => {
                 </Link>
 
                 <Link
+                  to="/hackathon"
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${isActive('/hackathon') || location.pathname.startsWith('/hackathon/')
+                      ? 'text-amber-300 bg-amber-500/20 border border-amber-400/40'
+                      : 'text-amber-400/90 hover:text-amber-300 hover:bg-amber-500/10'
+                    }`}
+                >
+                  <span className="text-amber-400">⚡</span>
+                  <span className="font-semibold">Hackathon</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    New
+                  </span>
+                </Link>
+                <Link
                   to="/founder/analysis"
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${isActive('/founder/analysis')
                       ? 'text-sand-100 bg-sage-500/20 border border-sage-400/40'
@@ -130,7 +143,9 @@ const Header: React.FC = () => {
             <div className="md:hidden">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-sand-300 hover:text-sand-100 p-2 transition-colors"
+                className="text-sand-300 hover:text-sand-100 p-2 transition-colors rounded-lg hover:bg-white/5"
+                aria-label="Toggle navigation menu"
+                aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? (
                   <X className="h-6 w-6" />
@@ -192,6 +207,23 @@ const Header: React.FC = () => {
                   <div className="flex items-center space-x-2">
                     <Home className="h-4 w-4" />
                     <span>Dashboard</span>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/hackathon"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive('/hackathon')
+                      ? 'text-amber-300 bg-amber-500/20'
+                      : 'text-amber-400 hover:text-amber-300 hover:bg-amber-500/10'
+                    }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <span>⚡</span>
+                    <span className="font-semibold">Hackathon War Room</span>
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      New
+                    </span>
                   </div>
                 </Link>
 
@@ -306,12 +338,15 @@ const AuthStatus: React.FC<{ isInvestorView: boolean }> = ({ isInvestorView }) =
         <div className="relative">
           <button
             onClick={() => setShowDropdown(!showDropdown)}
-            className="relative p-1.5 text-sand-300 hover:text-sand-100 transition-colors"
+            className="relative p-2 rounded-xl text-sand-300 hover:text-sand-100 hover:bg-white/5 transition-colors border border-transparent hover:border-white/10"
             title="Notifications"
+            aria-label="Notifications"
+            aria-expanded={showDropdown}
+            aria-haspopup="true"
           >
             <Bell className="h-5 w-5" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 h-4 w-4 bg-green-500 rounded-full text-[9px] font-bold text-white flex items-center justify-center border-2 border-[#0a122a]">
+              <span className="absolute -top-0.5 -right-0.5 h-4 w-4 bg-sage-500 rounded-full text-[9px] font-bold text-ink-900 flex items-center justify-center border-2 border-[#0a122a] shadow-sm">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}

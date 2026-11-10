@@ -29,6 +29,8 @@ import CookiePolicy from './pages/CookiePolicy';
 import SharedResults from './pages/SharedResults';
 import ScoreTrends from './pages/ScoreTrends';
 import Notifications from './pages/Notifications';
+import HackathonAnalysis from './pages/HackathonAnalysis';
+import HackathonWarRoom from './pages/HackathonWarRoom';
 import './App.css';
 
 const isInvestorPath = (path: string) => path === '/investor' || path.startsWith('/investor/');
@@ -50,6 +52,21 @@ const InvestorGuard: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   return <>{children}</>;
 };
 
+const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const location = useLocation();
+  const isWarRoom = location.pathname.includes('/hackathon/warroom');
+  
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#0a122a] via-[#111b36] to-[#0a122a] flex flex-col text-sand-200">
+      {!isWarRoom && <Header />}
+      <main className="flex-1">
+        {children}
+      </main>
+      {!isWarRoom && <Footer />}
+    </div>
+  );
+};
+
 function App() {
   return (
     <Router>
@@ -57,118 +74,126 @@ function App() {
         <AuthProvider>
           <ToastProvider>
             <InvestorGuard>
-              <div className="min-h-screen bg-gradient-to-b from-[#0a122a] via-[#111b36] to-[#0a122a] flex flex-col text-sand-200">
-                <Header />
-                <main className="flex-1">
-                  <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route
-                      path="/analysis"
-                      element={
-                        <ProtectedRoute>
-                          <Analysis />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/analysis/stream"
-                      element={
-                        <ProtectedRoute>
-                          <AnalysisStreaming />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="/results/:analysisId" element={<Results />} />
-                    <Route
-                      path="/compare"
-                      element={
-                        <ProtectedRoute>
-                          <Compare />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="/login" element={<Login key="user-login" />} />
-                    <Route path="/investor/login" element={<Login key="investor-login" />} />
-                    <Route
-                      path="/founder"
-                      element={
-                        <ProtectedRoute>
-                          <FounderDashboard />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/founder/analysis"
-                      element={
-                        <ProtectedRoute>
-                          <Analysis />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/founder/stream"
-                      element={
-                        <ProtectedRoute>
-                          <AnalysisStreaming />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="/investor" element={<InvestorLanding />} />
-                    <Route path="/pricing" element={<Pricing />} />
-                    <Route path="/investor-directory" element={<InvestorDirectory />} />
-                    <Route
-                      path="/profile"
-                      element={
-                        <ProtectedRoute>
-                          <Profile />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="/community" element={<Community />} />
-                    <Route path="/community/publish" element={<CommunityPublish />} />
-                    <Route
-                      path="/investor/projects"
-                      element={
-                        <ProtectedRoute allowedRoles={['investor']}>
-                          <Community variant="projects" />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="/documentation" element={<Documentation />} />
-                    <Route path="/faq" element={<FAQ />} />
-                    <Route path="/support" element={<Support />} />
-                    <Route path="/privacy" element={<PrivacyPolicy />} />
-                    <Route path="/terms" element={<TermsOfService />} />
-                    <Route path="/cookies" element={<CookiePolicy />} />
-                    <Route
-                      path="/notifications"
-                      element={
-                        <ProtectedRoute>
-                          <Notifications />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="/share/:token" element={<SharedResults />} />
-                    <Route
-                      path="/score-trends"
-                      element={
-                        <ProtectedRoute>
-                          <ScoreTrends />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/competitors"
-                      element={
-                        <ProtectedRoute>
-                          <CompetitorTracker />
-                        </ProtectedRoute>
-                      }
-                    />
-                  </Routes>
-                </main>
-                <Footer />
-              </div>
+              <Layout>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route
+                    path="/analysis"
+                    element={
+                      <ProtectedRoute>
+                        <Analysis />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/analysis/stream"
+                    element={
+                      <ProtectedRoute>
+                        <AnalysisStreaming />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="/results/:analysisId" element={<Results />} />
+                  <Route
+                    path="/compare"
+                    element={
+                      <ProtectedRoute>
+                        <Compare />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="/login" element={<Login key="user-login" />} />
+                  <Route path="/investor/login" element={<Login key="investor-login" />} />
+                  <Route
+                    path="/founder"
+                    element={
+                      <ProtectedRoute>
+                        <FounderDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/founder/analysis"
+                    element={
+                      <ProtectedRoute>
+                        <Analysis />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/founder/stream"
+                    element={
+                      <ProtectedRoute>
+                        <AnalysisStreaming />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/hackathon"
+                    element={
+                      <ProtectedRoute>
+                        <HackathonAnalysis />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/hackathon/warroom/:analysisId"
+                    element={<HackathonWarRoom />}
+                  />
+                  <Route path="/investor" element={<InvestorLanding />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/investor-directory" element={<InvestorDirectory />} />
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProtectedRoute>
+                        <Profile />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="/community" element={<Community />} />
+                  <Route path="/community/publish" element={<CommunityPublish />} />
+                  <Route
+                    path="/investor/projects"
+                    element={
+                      <ProtectedRoute allowedRoles={['investor']}>
+                        <Community variant="projects" />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="/documentation" element={<Documentation />} />
+                  <Route path="/faq" element={<FAQ />} />
+                  <Route path="/support" element={<Support />} />
+                  <Route path="/privacy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<TermsOfService />} />
+                  <Route path="/cookies" element={<CookiePolicy />} />
+                  <Route
+                    path="/notifications"
+                    element={
+                      <ProtectedRoute>
+                        <Notifications />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="/share/:token" element={<SharedResults />} />
+                  <Route
+                    path="/score-trends"
+                    element={
+                      <ProtectedRoute>
+                        <ScoreTrends />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/competitors"
+                    element={
+                      <ProtectedRoute>
+                        <CompetitorTracker />
+                      </ProtectedRoute>
+                    }
+                  />
+                </Routes>
+              </Layout>
             </InvestorGuard>
           </ToastProvider>
         </AuthProvider>

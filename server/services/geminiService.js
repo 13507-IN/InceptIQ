@@ -684,6 +684,187 @@ Respond ONLY with a JSON object containing:
             throw new Error(`Failed to generate venture follow-up: ${error.message}`);
         }
     }
+
+    createHackathonPrompt(ideaData, hackathonData) {
+        const teamSkillsStr = (hackathonData.teamSkills || []).join(', ');
+        return `You are a college senior who has won 3 hackathons giving advice to a team of underclassmen. You are direct, practical, and slightly irreverent. You actually care about this team winning.
+
+Rules:
+1. NEVER use corporate jargon. No "leverage", "synergize", "market penetration", "value proposition."
+2. EVERY sentence must reference the specific idea provided. If a sentence could apply to any hackathon project, DELETE it and rewrite it.
+3. Be OPINIONATED. Don't say "consider doing X." Say "Do X. Here's why."
+4. Be HONEST about weaknesses. If the idea is common, say so. Then say how to make it uncommon.
+5. Think in HACKATHON TIME. Everything is measured in hours, not months.
+
+**Team Context:**
+- Hackathon Duration: ${hackathonData.duration || 'Not specified'}
+- Track/Theme: ${hackathonData.track || 'Not specified'}
+- Team Size: ${hackathonData.teamSize || 'Not specified'}
+- Team Skills: [${teamSkillsStr}]
+
+**Hackathon Idea Details:**
+- Title: ${ideaData.ideaTitle}
+- Description: ${ideaData.ideaDescription}
+- Target Market: ${ideaData.targetMarket || 'Not specified'}
+
+Please provide your analysis in the following JSON structure:
+
+{
+  "realityCheck": {
+    "whatMakesThisHard": "2-3 sentences specific to the idea",
+    "whyJudgesMightPass": "2-3 sentences on the weak spot",
+    "winningTwist": "2-3 sentences on how to make this idea stand out"
+  },
+  "goldenDemo": {
+    "theOneFeature": "The single feature to build for the demo",
+    "whyThisWins": "1-2 sentences on why judges will remember this",
+    "demoFlow": ["step 1", "step 2", "step 3", "step 4", "step 5"],
+    "skipThese": ["feature to NOT build 1", "feature 2", "feature 3", "feature 4"],
+    "mockThese": ["thing to hardcode 1", "thing 2", "thing 3"]
+  },
+  "toolkitNeeds": [
+    { "category": "database", "reason": "Why this idea needs a database" },
+    { "category": "ai-ml", "reason": "Why this idea needs AI" }
+  ],
+  "pitchScript": {
+    "hook": { "duration": "0:00-0:15", "script": "..." },
+    "demo": { "duration": "0:15-1:15", "script": "..." },
+    "tech": { "duration": "1:15-1:45", "script": "..." },
+    "close": { "duration": "1:45-2:00", "script": "..." }
+  },
+  "judgeQuestions": [
+    { "question": "Hard question 1", "answer": "2-sentence answer" },
+    { "question": "Hard question 2", "answer": "2-sentence answer" },
+    { "question": "Hard question 3", "answer": "2-sentence answer" }
+  ],
+  "buildChecklist": [
+    { "task": "specific task description", "timeEstimate": "30 min", "phase": "setup" },
+    { "task": "another task", "timeEstimate": "2 hrs", "phase": "build" }
+  ],
+  "devpostDraft": {
+    "inspiration": "Pre-filled inspiration section",
+    "whatItDoes": "Pre-filled what-it-does section",
+    "howWeBuiltIt": "Pre-filled based on toolkit",
+    "whatsNext": "Future vision"
+  }
+}
+
+The toolkitNeeds categories must be from this list: "ai-ml", "auth", "database", "deployment", "ui-framework", "file-storage", "maps-location", "communication", "realtime", "starter-template".
+The buildChecklist phase must be from: "setup", "build", "polish", "pitch".
+Max 5 demo flow steps, max 4 skip items, max 3 mock items, exactly 3 judge questions, 8-10 checklist items.
+The pitch script must total ~260 words (speakable in 2 minutes).
+
+Provide only the JSON response without any additional text or markdown formatting.`;
+    }
+
+    async analyzeHackathonIdea(ideaData, hackathonData) {
+        const prompt = this.createHackathonPrompt(ideaData, hackathonData);
+
+        try {
+            console.log('Sending request to Gemini AI for hackathon analysis...');
+            const result = await this.model.generateContent(prompt);
+            const response = await result.response;
+            const analysisText = response.text();
+
+            const analysis = this.parseHackathonResponse(analysisText);
+
+            return {
+                success: true,
+                analysis,
+                rawResponse: analysisText,
+                timestamp: new Date().toISOString()
+            };
+        } catch (error) {
+            console.error('Gemini AI hackathon analysis failed:', error);
+            throw new Error(`AI hackathon analysis failed: ${error.message}`);
+        }
+    }
+
+    async analyzeHackathonIdeaStream(ideaData, hackathonData, onChunk) {
+        const prompt = this.createHackathonPrompt(ideaData, hackathonData);
+
+        try {
+            console.log('🔄 Starting streaming Gemini AI hackathon analysis...');
+            const streamResult = await this.model.generateContentStream(prompt);
+
+            let fullText = '';
+            for await (const chunk of streamResult.stream) {
+                const chunkText = chunk.text();
+                if (chunkText) {
+                    fullText += chunkText;
+                    if (typeof onChunk === 'function') {
+                        onChunk(chunkText);
+                    }
+                }
+            }
+
+            console.log('✅ Streaming complete. Parsing final response...');
+            const analysis = this.parseHackathonResponse(fullText);
+
+            return {
+                success: true,
+                analysis,
+                rawResponse: fullText,
+                timestamp: new Date().toISOString()
+            };
+        } catch (error) {
+            console.error('Gemini AI streaming hackathon analysis failed:', error);
+            throw new Error(`AI streaming hackathon analysis failed: ${error.message}`);
+        }
+    }
+
+    parseHackathonResponse(responseText) {
+        try {
+            const cleanedResponse = responseText
+                .replace(/```json/g, '')
+                .replace(/```/g, '')
+                .trim();
+
+            const analysis = JSON.parse(cleanedResponse);
+
+            const requiredFields = ['realityCheck', 'goldenDemo', 'toolkitNeeds', 'pitchScript', 'judgeQuestions', 'buildChecklist'];
+            const missingFields = requiredFields.filter(field => !(field in analysis));
+
+            if (missingFields.length > 0) {
+                throw new Error(`Missing required fields in AI response: ${missingFields.join(', ')}`);
+            }
+
+            return analysis;
+        } catch (error) {
+            console.error('Failed to parse AI hackathon response:', error);
+            console.log('Raw response:', responseText);
+
+            return {
+                realityCheck: {
+                    whatMakesThisHard: "Analysis could not be completed.",
+                    whyJudgesMightPass: "Unable to determine.",
+                    winningTwist: "Please try again."
+                },
+                goldenDemo: {
+                    theOneFeature: "Analysis incomplete.",
+                    whyThisWins: "Unable to determine.",
+                    demoFlow: ["Analysis failed"],
+                    skipThese: ["Analysis failed"],
+                    mockThese: ["Analysis failed"]
+                },
+                toolkitNeeds: [],
+                pitchScript: {
+                    hook: { duration: "0:00-0:15", script: "Analysis failed." },
+                    demo: { duration: "0:15-1:15", script: "Analysis failed." },
+                    tech: { duration: "1:15-1:45", script: "Analysis failed." },
+                    close: { duration: "1:45-2:00", script: "Analysis failed." }
+                },
+                judgeQuestions: [],
+                buildChecklist: [],
+                devpostDraft: {
+                    inspiration: "Analysis failed.",
+                    whatItDoes: "Analysis failed.",
+                    howWeBuiltIt: "Analysis failed.",
+                    whatsNext: "Analysis failed."
+                }
+            };
+        }
+    }
 }
 
 module.exports = new GeminiService();

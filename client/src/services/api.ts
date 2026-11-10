@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from 'axios';
-import { StartupIdea, AnalysisResponse, CommunityPost, CommunityIdea, Investor, InvestorMatch, InvestorMatchRequest, FounderMatch, FounderMatchRequest, AppNotification } from '../types';
+import { StartupIdea, AnalysisResponse, CommunityPost, CommunityIdea, Investor, InvestorMatch, InvestorMatchRequest, FounderMatch, FounderMatchRequest, AppNotification, HackathonInput, HackathonAnalysisResponse } from '../types';
 
 // Base API configuration
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
@@ -663,6 +663,23 @@ class ApiService {
       return response.data;
     } catch (error: any) {
       throw new Error(error.response?.data?.error || 'Failed to generate venture follow-up report.');
+    }
+  }
+
+  // --- Hackathon Mode ---
+  async analyzeHackathonIdea(data: HackathonInput): Promise<HackathonAnalysisResponse> {
+    try {
+      const response = await api.post('/hackathon/analyze', data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Hackathon analysis failed:', error);
+      if (error.response?.status === 401) {
+        throw new Error('Please sign in to run a hackathon analysis.');
+      }
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to analyze hackathon idea. Please try again.');
     }
   }
 }

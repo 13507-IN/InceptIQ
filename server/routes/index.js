@@ -14,6 +14,7 @@ const shareRoutes = require('./share');
 const notificationRoutes = require('./notifications');
 const benchmarkRoutes = require('./benchmark');
 const competitorRoutes = require('./competitors');
+const hackathonRoutes = require('./hackathon');
 
 // Route definitions
 router.use('/analyze', analysisRoutes);
@@ -28,6 +29,7 @@ router.use('/share', shareRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/benchmark', benchmarkRoutes);
 router.use('/competitors', competitorRoutes);
+router.use('/hackathon', hackathonRoutes);
 
 // API info endpoint
 router.get('/', (req, res) => {
@@ -44,6 +46,7 @@ router.get('/', (req, res) => {
             pitchDecks: '/api/pitch-decks',
             uploads: '/api/uploads',
             share: '/api/share',
+            hackathon: '/api/hackathon',
             health: '/health'
         },
         status: 'active'
