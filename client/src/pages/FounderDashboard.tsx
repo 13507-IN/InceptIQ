@@ -1,9 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext, AuthContextValue } from '../contexts/AuthContext';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useToast } from '../contexts/ToastContext';
+import { motion } from 'framer-motion';
 import { apiService } from '../services/api';
-import { LineChart, Plus, TrendingUp, Calendar, Zap, FileText, Target, CheckSquare, Square, Rocket, ChevronDown, Sparkles, Copy, Check, Send } from 'lucide-react';
+import { Plus, Zap, FileText, Target, Rocket, ChevronDown, Sparkles, Copy, Check, ArrowUpRight, ArrowRight, Search } from 'lucide-react';
 
 interface Analysis {
   id: string;
@@ -19,11 +20,11 @@ interface Analysis {
   analysis?: any;
 }
 
-interface DashboardStats {
-  totalAnalyses: number;
-  averageScore: number;
-  totalViews: number;
-}
+const titleOf = (item: Analysis) => item.input?.ideaTitle || item.idea || 'Untitled idea';
+const scoreOf = (item: Analysis): number | null => {
+  const score = item.analysis?.analysis?.overallScore ?? item.analysis?.overallScore ?? item.score;
+  return score == null || !Number.isFinite(Number(score)) ? null : Math.round(Number(score));
+};
 
 interface FollowUpReport {
   stage: string;
@@ -36,23 +37,39 @@ interface FollowUpReport {
 }
 
 const STAGES = [
-  { id: 'validation', label: '1. Validation', subtitle: 'Day 0', icon: Target, desc: 'Hypothesis testing & market score audit' },
-  { id: 'mvp', label: '2. MVP Building', subtitle: 'Month 1', icon: Zap, desc: 'Core feature scope & prototype testing' },
-  { id: 'prelaunch', label: '3. Pre-Launch Beta', subtitle: 'Month 2-3', icon: Sparkles, desc: 'Waitlist growth & early adopter feedback' },
-  { id: 'launch', label: '4. Market Launch', subtitle: 'Month 3+', icon: Rocket, desc: 'GTM channels & investor updates' }
+  { id: 'validation', label: 'Validation', subtitle: 'Day 0', icon: Target, desc: 'Hypothesis testing & market score audit' },
+  { id: 'mvp', label: 'MVP Building', subtitle: 'Month 1', icon: Zap, desc: 'Core feature scope & prototype testing' },
+  { id: 'prelaunch', label: 'Pre-Launch Beta', subtitle: 'Month 2-3', icon: Sparkles, desc: 'Waitlist growth & early adopter feedback' },
+  { id: 'launch', label: 'Market Launch', subtitle: 'Month 3+', icon: Rocket, desc: 'GTM channels & investor updates' },
+  { id: 'growth', label: 'Growth', subtitle: 'After launch', icon: ArrowUpRight, desc: 'Customer retention and scaling' }
 ];
 
 const FounderDashboard: React.FC = () => {
-  const { token, user } = useContext<AuthContextValue>(AuthContext);
+  const { token } = useContext<AuthContextValue>(AuthContext);
   const [allAnalyses, setAllAnalyses] = useState<Analysis[]>([]);
   const [activeIdeaId, setActiveIdeaId] = useState<string>('');
-  const [stats, setStats] = useState<DashboardStats>({ totalAnalyses: 0, averageScore: 0, totalViews: 0 });
+  const [search, setSearch] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [followUpError, setFollowUpError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Venture Stage Tracker State
   const [currentStage, setCurrentStage] = useState<string>('mvp');
-  const [showFollowUpModal, setShowFollowUpModal] = useState(false);
+  const checkIn = React.useRef<HTMLDialogElement>(null);
+  const { addToast } = useToast();
+  const [downloading, setDownloading] = useState<string | null>(null);
+
+  async function downloadPDF(id: string) {
+    setDownloading(id);
+    try {
+      await apiService.downloadReport(id);
+    } catch {
+      addToast({ variant: 'error', message: 'Couldn’t download this report. Please try again.' });
+    } finally {
+      setDownloading(null);
+    }
+  }
   const [progressNotes, setProgressNotes] = useState('');
   const [generatingFollowUp, setGeneratingFollowUp] = useState(false);
   const [followUpReport, setFollowUpReport] = useState<FollowUpReport | null>(null);
@@ -81,25 +98,8 @@ const FounderDashboard: React.FC = () => {
           } else if (list.length > 0) {
             setActiveIdeaId(list[0].id);
           }
-
-          const validAnalyses = list.filter((r: any) => {
-            const a = r.analysis;
-            return a && (a.overallScore != null || a.analysis?.overallScore != null);
-          });
-
-          const totalAnalyses = list.length;
-          const averageScore = validAnalyses.length > 0
-            ? Math.round(validAnalyses.reduce((sum: number, a: any) => {
-                const score = a.analysis?.analysis?.overallScore ?? a.analysis?.overallScore ?? 0;
-                return sum + score;
-              }, 0) / validAnalyses.length)
-            : 0;
-          const totalViews = list.length * 3;
-
-          setStats({ totalAnalyses, averageScore, totalViews });
         } else {
           setAllAnalyses([]);
-          setStats({ totalAnalyses: 0, averageScore: 0, totalViews: 0 });
         }
       } catch (err: any) {
         console.error('Error fetching dashboard data:', err);
@@ -110,7 +110,7 @@ const FounderDashboard: React.FC = () => {
     };
 
     fetchData();
-  }, [token]);
+  }, [token, attempt]);
 
   // Load checked tasks for active idea
   useEffect(() => {
@@ -178,12 +178,15 @@ const FounderDashboard: React.FC = () => {
     e.preventDefault();
     if (!activeIdeaId) return;
     try {
+      setFollowUpError('');
       setGeneratingFollowUp(true);
       const res = await apiService.runVentureFollowUp(activeIdeaId, currentStage, progressNotes);
       setFollowUpReport(res.data);
+      checkIn.current?.close();
+      setProgressNotes('');
     } catch (err: any) {
       console.error(err);
-      alert(err.message || 'Failed to generate follow-up playbook');
+      setFollowUpError(err.message || 'Couldn’t generate the playbook. Please try again.');
     } finally {
       setGeneratingFollowUp(false);
     }
@@ -204,231 +207,114 @@ const FounderDashboard: React.FC = () => {
     });
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.1 } }
-  };
+  const scores = allAnalyses.map(scoreOf).filter((score): score is number => score !== null);
+  const average = scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : '—';
+  const visibleIdeas = allAnalyses.filter(item => titleOf(item).toLowerCase().includes(search.trim().toLowerCase()));
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 15 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.3 } }
-  };
+  function selectIdea(id: string) {
+    if (activeIdeaId === id) return;
+    setActiveIdeaId(id);
+    setFollowUpReport(null);
+    setProgressNotes('');
+    setCurrentStage('mvp');
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0a122a] via-[#111b36] to-[#0a122a] px-4 py-8 text-sand-100 font-sans">
-      <motion.div
-        className="container mx-auto max-w-7xl"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Header Section */}
-        <motion.div variants={itemVariants} className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-sage-300 to-sand-200 bg-clip-text text-transparent mb-2">
-              Founder Execution & Launch Hub
-            </h1>
-            <p className="text-sand-400 text-base">Welcome back, {user?.email || 'Founder'}! Track active ventures, turn AI analysis into execution, and run stage follow-ups.</p>
+    <div className="site-width py-8 sm:py-10 tabular-nums text-sand-100">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
+        <h1 className="workspace-title">Founder dashboard</h1>
+        {activeAnalysis && <Link to="/founder/analysis" className="action-link"><Plus size={17} /> New analysis</Link>}
+      </div>
+      {loading ? (
+        <div className="workspace-panel text-sand-400" role="status">Loading analyses…
+          <div className="mt-5 h-20 rounded-lg bg-white/5" />
+        </div>
+      ) : error ? (
+        <div role="alert" className="workspace-panel">
+          {error} <button onClick={() => setAttempt(attempt + 1)} className="text-sage-300 ml-2 hover:underline">Try again</button>
+        </div>
+      ) : !activeAnalysis ? (
+        <section className="workspace-panel grid md:grid-cols-2 items-center gap-8">
+          <div className="sm:p-5">
+            <h2 className="text-2xl font-medium">Start with a startup idea</h2>
+            <p className="text-sand-400 my-5 max-w-sm leading-relaxed">Enter a description or upload a pitch deck to get a market assessment and your first seven-day action plan.</p>
+            <Link className="action-link" to="/founder/analysis">Create first analysis <ArrowRight size={16} /></Link>
           </div>
-          <Link
-            to="/founder/analysis"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-sage-500 to-sage-400 hover:from-sage-400 hover:to-sage-300 text-ink-900 font-semibold rounded-xl transition-all shadow-lg hover:shadow-sage-500/20"
-          >
-            <Plus className="h-5 w-5" />
-            Validate New Idea
-          </Link>
-        </motion.div>
-
-        {/* Active Idea Selector Dropdown */}
-        {allAnalyses.length > 0 && (
-          <motion.div variants={itemVariants} className="mb-8 bg-[#111b36] border border-sage-500/30 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-sage-500/20 rounded-xl">
-                <Rocket className="h-6 w-6 text-sage-400" />
-              </div>
-              <div>
-                <p className="text-xs text-sage-400 uppercase tracking-wider font-semibold">Active Venture Focus</p>
-                <h2 className="text-xl font-bold text-sand-100 mt-0.5">
-                  {activeAnalysis?.input?.ideaTitle || activeAnalysis?.idea || 'Select Active Idea'}
-                </h2>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 w-full md:w-auto">
-              <label className="text-xs text-sand-400 whitespace-nowrap">Working On Idea:</label>
-              <div className="relative w-full md:w-72">
-                <select
-                  value={activeIdeaId}
-                  onChange={e => setActiveIdeaId(e.target.value)}
-                  className="w-full bg-[#0a122a] border border-stone-700 text-sand-100 rounded-xl px-4 py-2.5 pr-8 text-sm focus:outline-none focus:border-sage-500 appearance-none font-medium"
-                >
-                  {allAnalyses.map(a => (
-                    <option key={a.id} value={a.id}>
-                      {a.input?.ideaTitle || a.idea || 'Untitled Idea'} ({formatDate(a.createdAt)})
-                    </option>
-                  ))}
+          <img className="w-full rounded-xl" src="/@LofiMidnight24.jpg" alt="" />
+        </section>
+      ) : (
+        <>
+          <div className="workspace-panel grid grid-cols-3 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] items-center gap-y-6 mb-5">
+            <div className="col-span-3 lg:col-span-1 lg:pr-6">
+              <label htmlFor="idea" className="text-sm text-sand-400">Active idea</label>
+              <div className="relative mt-1">
+                <select id="idea" value={activeIdeaId} onChange={e => selectIdea(e.target.value)}
+                  className="bg-[#111b36] hover:text-sage-300 cursor-pointer font-display text-xl font-semibold w-full appearance-none truncate pr-7 py-1">
+                  {allAnalyses.map(a => <option value={a.id} key={a.id}>{titleOf(a)} · {formatDate(a.createdAt)}</option>)}
                 </select>
-                <ChevronDown className="h-4 w-4 text-sand-400 absolute right-3 top-3.5 pointer-events-none" />
+                <ChevronDown className="absolute top-2 right-0 pointer-events-none text-sand-400" size={18} />
               </div>
             </div>
-          </motion.div>
-        )}
-
-        {/* Quick KPI Stats */}
-        <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          <div className="bg-[#111b36] border border-stone-800 rounded-2xl p-6 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-stone-400 uppercase tracking-wider font-medium">Validated Ideas</p>
-              <p className="text-3xl font-bold text-sand-100 mt-1">{stats.totalAnalyses}</p>
-            </div>
-            <FileText className="h-8 w-8 text-sage-400 opacity-80" />
-          </div>
-
-          <div className="bg-[#111b36] border border-stone-800 rounded-2xl p-6 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-stone-400 uppercase tracking-wider font-medium">Avg Readiness Score</p>
-              <p className="text-3xl font-bold text-amber-400 mt-1">{stats.averageScore}/100</p>
-            </div>
-            <TrendingUp className="h-8 w-8 text-amber-400 opacity-80" />
-          </div>
-
-          <div className="bg-[#111b36] border border-stone-800 rounded-2xl p-6 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-stone-400 uppercase tracking-wider font-medium">Execution Progress</p>
-              <p className="text-3xl font-bold text-emerald-400 mt-1">{progressPercentage}%</p>
-            </div>
-            <CheckSquare className="h-8 w-8 text-emerald-400 opacity-80" />
-          </div>
-        </motion.div>
-
-        {/* Dynamic Real AI 7-Day Checklist */}
-        <motion.div variants={itemVariants} className="mb-10 bg-[#111b36] border border-stone-800 rounded-3xl p-6 md:p-8 shadow-xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4 border-b border-stone-800 pb-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <Target className="h-6 w-6 text-sage-400" />
-                <h2 className="text-2xl font-bold text-sand-100">
-                  Real AI 7-Day Action Plan
-                </h2>
+            {[
+              ['Idea score', scoreOf(activeAnalysis) ?? '—'],
+              ['Avg. score', average],
+              ['Tasks done', progressPercentage + '%']
+            ].map(([label, value]) => (
+              <div key={label} className="border-l border-white/10 pl-3 sm:pl-8">
+                <p className="text-sand-400 text-xs sm:text-sm">{label}</p>
+                <p className="text-2xl sm:text-3xl font-semibold mt-1">{value}</p>
               </div>
-              <p className="text-sm text-sand-400 mt-1">
-                Derived directly from AI recommendations for <span className="text-sage-300 font-semibold">{activeAnalysis?.input?.ideaTitle || 'Active Idea'}</span>.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-xs text-stone-400">Completed Tasks</p>
-                <p className="text-lg font-bold text-emerald-400">{completedCount} of {checklistItems.length}</p>
-              </div>
-              <div className="w-24 bg-stone-800 rounded-full h-3 overflow-hidden">
-                <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${progressPercentage}%` }}></div>
-              </div>
-            </div>
+            ))}
           </div>
-
-          {checklistItems.length === 0 ? (
-            <p className="text-sand-400 text-center py-6">No specific action items found for this idea.</p>
-          ) : (
-            <div className="grid grid-cols-1 gap-3">
-              {checklistItems.map((item) => {
-                const isChecked = !!checkedTasks[item.id];
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => toggleTask(item.id)}
-                    className={`cursor-pointer p-4 rounded-2xl border transition-all flex items-start gap-4 ${
-                      isChecked
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-sand-300'
-                        : 'bg-[#0a122a] border-stone-800 hover:border-sage-500/40 text-sand-100'
-                    }`}
-                  >
-                    <button className="mt-0.5 text-sage-400 focus:outline-none">
-                      {isChecked ? <CheckSquare className="h-5 w-5 text-emerald-400" /> : <Square className="h-5 w-5 text-stone-500" />}
-                    </button>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-bold px-2 py-0.5 bg-sage-500/20 text-sage-300 rounded">
-                          {item.day}
-                        </span>
-                        <span className="text-xs px-2 py-0.5 bg-stone-800 text-sand-400 rounded">
-                          {item.category}
-                        </span>
-                        {item.priority && (
-                          <span className="text-xs px-2 py-0.5 bg-amber-500/10 text-amber-300 rounded border border-amber-500/20">
-                            {item.priority} Priority
-                          </span>
-                        )}
-                      </div>
-                      <p className={`text-sm font-medium ${isChecked ? 'line-through text-stone-400' : 'text-sand-100'}`}>
-                        {item.title}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </motion.div>
-
-        {/* Venture Lifecycle Stage Tracker & 3-Month AI Follow-Up */}
-        <motion.div variants={itemVariants} className="mb-12 bg-gradient-to-br from-[#111b36] to-[#0a122a] border border-sage-500/30 rounded-3xl p-6 md:p-8 shadow-2xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-6 w-6 text-sage-400" />
-                <h2 className="text-2xl font-bold text-sand-100">
-                  Venture Lifecycle Stage Tracker & AI Follow-Up
-                </h2>
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            <section className="workspace-panel">
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <h2 className="text-xl font-medium">7-day action plan</h2>
+                <Link to={`/results/${activeIdeaId}`} className="text-sage-300 text-sm hover:underline flex items-center gap-1">View report <ArrowUpRight size={16} /></Link>
               </div>
-              <p className="text-sm text-sand-400 mt-1">
-                Worked on your idea for weeks/months? Transition stages to generate fresh launch playbooks and investor updates.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setShowFollowUpModal(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-sage-500 hover:bg-sage-400 text-ink-900 font-bold rounded-xl transition-all shadow-lg hover:shadow-sage-500/20"
-            >
-              <Send className="h-4 w-4" /> Run AI Stage Check-In
-            </button>
-          </div>
-
-          {/* Stepper */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            {STAGES.map((s) => {
-              const Icon = s.icon;
-              const isActive = currentStage === s.id;
-              return (
-                <div
-                  key={s.id}
-                  onClick={() => setCurrentStage(s.id)}
-                  className={`cursor-pointer p-5 rounded-2xl border transition-all ${
-                    isActive
-                      ? 'bg-sage-500/20 border-sage-400 shadow-lg shadow-sage-500/10'
-                      : 'bg-[#0a122a] border-stone-800 hover:border-stone-700 opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <Icon className={`h-6 w-6 ${isActive ? 'text-sage-300' : 'text-stone-400'}`} />
-                    <span className="text-xs font-semibold px-2 py-0.5 bg-stone-800 text-sand-300 rounded">
-                      {s.subtitle}
+              <p className="mt-2 text-sand-400 text-sm" aria-live="polite">{completedCount} of {checklistItems.length} tasks complete</p>
+              <div className="flex gap-1 mt-4 mb-3" aria-hidden="true">
+                {checklistItems.map(item => <span key={item.id} className={`h-1.5 rounded-full flex-1 ${checkedTasks[item.id] ? 'bg-sage-400' : 'bg-white/10'}`} />)}
+              </div>
+              <div className="divide-y divide-white/10">
+                {checklistItems.map(item => (
+                  <label key={item.id} className="flex items-start py-3.5 gap-3 cursor-pointer hover:text-sage-200">
+                    <input type="checkbox" checked={!!checkedTasks[item.id]} onChange={() => toggleTask(item.id)} className="mt-1 h-4 w-4 accent-sage-400 shrink-0 cursor-pointer [color-scheme:dark]" />
+                    <span className="min-w-0">
+                      <span className={`block text-[15px] break-words ${checkedTasks[item.id] ? 'line-through text-sand-400' : ''}`}>{item.title}</span>
+                      <span className="block mt-1 text-xs text-sand-400">{item.day} · {item.category} · {item.priority} priority</span>
                     </span>
-                  </div>
-                  <h4 className="text-base font-bold text-sand-100 mb-1">{s.label}</h4>
-                  <p className="text-xs text-sand-400">{s.desc}</p>
-                </div>
-              );
-            })}
+                  </label>
+                ))}
+              </div>
+            </section>
+            <section className="workspace-panel flex flex-col">
+              <h2 className="text-xl font-medium">Venture stage</h2>
+              <p className="text-sm mt-2 text-sand-400">Select a stage for your next AI check-in.</p>
+              <div className="mt-3 mb-5 flex-1 flex flex-col justify-evenly">
+                {STAGES.map(({ id, label, subtitle, desc, icon: Icon }) => (
+                  <button key={id} onClick={() => setCurrentStage(id)} aria-pressed={id === currentStage}
+                    className="flex gap-3 text-left items-start w-full py-3 border-b border-white/10 text-sand-400 hover:text-sand-100 aria-pressed:text-sage-300 aria-pressed:border-sage-400">
+                    <Icon size={17} className="mt-0.5 shrink-0" />
+                    <span className="flex-1 text-sm font-medium">{label}
+                      {id === currentStage && <span className="block text-sand-300 font-normal mt-1">{desc}</span>}
+                    </span>
+                    <span className="text-xs mt-0.5">{subtitle}</span>
+                  </button>
+                ))}
+              </div>
+              <button className="w-full inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 py-3 font-medium rounded-full text-sm"
+                onClick={() => { setFollowUpError(''); checkIn.current?.showModal(); }}>
+                Start milestone check-in <ArrowRight size={16} />
+              </button>
+            </section>
           </div>
-
-          {/* Render Follow-Up Report Result */}
+        {/* Render Follow-Up Report Result */}
           {followUpReport && (
-            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="mt-8 bg-[#0a122a] border border-sage-500/40 rounded-2xl p-6 md:p-8 space-y-6">
+            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="workspace-panel mt-5 space-y-6">
               <div className="flex items-center justify-between border-b border-stone-800 pb-4">
                 <div>
-                  <span className="text-xs uppercase tracking-wider font-bold px-3 py-1 bg-sage-500/20 text-sage-300 rounded-full">
+                  <span className="text-xs  font-bold px-3 py-1 bg-sage-500/20 text-sage-300 rounded-full">
                     {followUpReport.stage?.toUpperCase()} MILESTONE REPORT
                   </span>
                   <h3 className="text-2xl font-bold text-sand-100 mt-2">{followUpReport.stageTitle}</h3>
@@ -440,10 +326,10 @@ const FounderDashboard: React.FC = () => {
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-[#111b36] p-5 rounded-xl border border-stone-800">
-                  <h4 className="text-sm font-bold text-sage-300 mb-3 uppercase tracking-wider">Top Priorities</h4>
+                  <h4 className="text-sm font-bold text-sage-300 mb-3 ">Top Priorities</h4>
                   <ul className="space-y-2">
                     {(followUpReport.priorities || []).map((p, i) => (
-                      <li key={i} className="text-xs text-sand-200 flex items-start gap-2">
+                      <li key={i} className="text-sm text-sand-200 flex items-start gap-2">
                         <span className="text-sage-400 font-bold">•</span> {p}
                       </li>
                     ))}
@@ -451,10 +337,10 @@ const FounderDashboard: React.FC = () => {
                 </div>
 
                 <div className="bg-[#111b36] p-5 rounded-xl border border-stone-800">
-                  <h4 className="text-sm font-bold text-emerald-400 mb-3 uppercase tracking-wider">Beta & Customer Acquisition Tactics</h4>
+                  <h4 className="text-sm font-bold text-emerald-400 mb-3 ">Beta & Customer Acquisition Tactics</h4>
                   <ul className="space-y-2">
                     {(followUpReport.betaAcquisitionTactics || []).map((t, i) => (
-                      <li key={i} className="text-xs text-sand-200 flex items-start gap-2">
+                      <li key={i} className="text-sm text-sand-200 flex items-start gap-2">
                         <span className="text-emerald-400 font-bold">•</span> {t}
                       </li>
                     ))}
@@ -466,7 +352,7 @@ const FounderDashboard: React.FC = () => {
               {followUpReport.investorUpdateDraft && (
                 <div className="bg-[#111b36] p-5 rounded-xl border border-stone-800">
                   <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-sm font-bold text-amber-400 uppercase tracking-wider">Investor Update Email Draft</h4>
+                    <h4 className="text-sm font-bold text-amber-400 ">Investor Update Email Draft</h4>
                     <button
                       onClick={copyInvestorDraft}
                       className="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg transition-colors font-medium"
@@ -474,175 +360,87 @@ const FounderDashboard: React.FC = () => {
                       {copiedDraft ? <><Check className="h-3.5 w-3.5" /> Copied!</> : <><Copy className="h-3.5 w-3.5" /> Copy Draft</>}
                     </button>
                   </div>
-                  <pre className="text-xs text-sand-300 font-mono whitespace-pre-wrap bg-[#0a122a] p-4 rounded-lg border border-stone-800">
+                  <pre className="text-xs text-sand-300 font-sans break-words whitespace-pre-wrap bg-[#0a122a] p-4 rounded-lg border border-stone-800">
                     {followUpReport.investorUpdateDraft}
                   </pre>
                 </div>
               )}
             </motion.div>
           )}
-        </motion.div>
+          <section className="mt-9">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <h2 className="text-xl font-medium">Saved analyses <span className="text-sand-400 ml-1">{visibleIdeas.length}</span></h2>
+              <label className="flex items-center gap-3 border border-white/20 rounded-lg py-2 px-3 text-sand-400 text-sm max-sm:w-full">
+                <Search size={16} />
+                <input type="search" aria-label="Search saved analyses" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ideas" className="bg-transparent text-sand-100 min-w-0 flex-1" />
+              </label>
+            </div>
+            {!visibleIdeas.length && <p className="text-sand-400 py-4">No saved ideas match this search. <button className="text-sage-300" onClick={() => setSearch('')}>Clear search</button></p>}
+            <div className="divide-y divide-white/10">
+              {visibleIdeas.map(item => (
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 py-4" key={item.id}>
+                  <div className="flex-1 min-w-0">
+                    <Link className="block truncate font-medium hover:text-sage-300" to={`/results/${item.id}`}>{titleOf(item)}</Link>
+                    <p className="text-xs mt-1 text-sand-400">{formatDate(item.createdAt)} · Score {scoreOf(item) ?? '—'}/100</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 sm:gap-6 text-sm">
+                    {item.id === activeIdeaId ? <span className="text-sage-300">Active idea</span> : <button onClick={() => selectIdea(item.id)} className="hover:underline">Set active</button>}
+                    <button disabled={downloading !== null} onClick={() => downloadPDF(item.id)}
+                      className="flex items-center gap-1 text-sand-300 hover:text-white py-3 disabled:opacity-60">
+                      <FileText size={15} /> {downloading === item.id ? 'Saving…' : 'PDF'}
+                    </button>
+                    <Link className="inline-flex items-center gap-2 text-sage-300 py-3 hover:underline" to={`/results/${item.id}`}>Open <ArrowUpRight size={15} /></Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
 
-        {/* Recent Analyses List */}
-        <motion.div variants={itemVariants}>
-          <div className="flex items-center gap-3 mb-6">
-            <h2 className="text-2xl font-bold text-sand-100">All Saved Analyses</h2>
-            <span className="text-sm bg-sage-500/20 text-sage-300 px-3 py-1 rounded-full">
-              {allAnalyses.length}
-            </span>
+      <dialog ref={checkIn} aria-label="Milestone check-in"
+        onCancel={e => { if (generatingFollowUp) e.preventDefault(); }}
+        className="bg-[#111b36] text-sand-100 border border-white/10 rounded-2xl p-5 sm:p-8 max-w-lg w-[92%] shadow-2xl max-h-[90dvh] overflow-auto backdrop:bg-ink-900/80">
+        <h2 className="text-2xl font-bold text-sand-100 mb-2">Milestone check-in</h2>
+        <p className="text-xs text-sand-400 mb-6">
+          Select your current venture stage and enter progress notes to generate launch tactics and an investor update.
+        </p>
+
+        <form onSubmit={handleRunFollowUp} className="space-y-4">
+          <div>
+            <label htmlFor="stage" className="block text-xs font-semibold text-stone-300 mb-1">Target Stage</label>
+            <select id="stage"
+              value={currentStage}
+              onChange={e => setCurrentStage(e.target.value)}
+              className="w-full bg-[#0a122a] border border-stone-700 text-sand-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sage-500"
+            >
+              {STAGES.map(stage => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
+            </select>
           </div>
 
-          {error && (
-            <div className="mb-6 p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-300 text-xs">
-              {error}
-            </div>
-          )}
+          <div>
+            <label htmlFor="notes" className="block text-xs font-semibold text-stone-300 mb-1">What progress have you made?</label>
+            <textarea id="notes"
+              value={progressNotes}
+              onChange={e => setProgressNotes(e.target.value)}
+              placeholder="e.g. Built frontend MVP, gathered 40 email waitlist signups, preparing launch on Product Hunt..."
+              className="w-full bg-[#0a122a] border border-stone-700 text-sand-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sage-500 h-28 resize-none"
+            />
+          </div>
 
-          {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block">
-                <div className="animate-spin h-8 w-8 border-4 border-sage-500 border-t-transparent rounded-full"></div>
-              </div>
-              <p className="text-sand-400 mt-4">Loading your analyses...</p>
-            </div>
-          ) : allAnalyses.length === 0 ? (
-            <div className="bg-gradient-to-br from-sand-100/5 to-sage-500/5 border border-sand-200/10 rounded-xl p-12 text-center">
-              <Zap className="h-12 w-12 text-sand-300 mx-auto mb-4 opacity-50" />
-              <h3 className="text-xl font-semibold text-sand-200 mb-2">No analyses yet</h3>
-              <p className="text-sand-400 mb-6">Start your first analysis to see your ideas evaluated by our AI system.</p>
-              <Link
-                to="/founder/analysis"
-                className="inline-flex items-center gap-2 px-6 py-2 bg-sage-500 hover:bg-sage-400 text-ink-900 font-semibold rounded-lg transition-all"
-              >
-                <Plus className="h-4 w-4" />
-                Create First Analysis
-              </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4">
-              {allAnalyses.map((analysis, index) => {
-                const isCurrentActive = analysis.id === activeIdeaId;
-                return (
-                  <div
-                    key={analysis.id || index}
-                    className={`group border rounded-2xl p-5 transition-all flex items-start justify-between gap-4 ${
-                      isCurrentActive
-                        ? 'bg-sage-500/10 border-sage-500/50'
-                        : 'bg-gradient-to-r from-ink-800/40 to-ink-900/40 border-sand-200/10 hover:border-sage-400/30'
-                    }`}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-sand-100 font-semibold group-hover:text-sage-300 transition-colors line-clamp-1 text-lg">
-                          {analysis.input?.ideaTitle || analysis.idea || 'Untitled Analysis'}
-                        </h3>
-                        {isCurrentActive && (
-                          <span className="text-xs bg-sage-500 text-ink-900 font-bold px-2 py-0.5 rounded-full">
-                            Active Focus
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-sand-400">
-                        <div className="flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {formatDate(analysis.createdAt)}
-                        </div>
-                        {(() => {
-                          const score = (analysis as any).analysis?.analysis?.overallScore ?? (analysis as any).analysis?.overallScore;
-                          return score != null ? (
-                            <div className="flex items-center gap-1 px-2 py-0.5 bg-sage-500/20 rounded text-sage-300 font-medium">
-                              <LineChart className="h-3.5 w-3.5" />
-                              Score: {Math.round(score)}/100
-                            </div>
-                          ) : null;
-                        })()}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {!isCurrentActive && (
-                        <button
-                          onClick={() => setActiveIdeaId(analysis.id)}
-                          className="px-3 py-2 bg-stone-800 hover:bg-stone-700 text-sand-200 rounded-lg text-xs font-medium"
-                        >
-                          Set Active
-                        </button>
-                      )}
-                      <a
-                        href={`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/reports/download/${analysis.id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-3 py-2 bg-stone-800 hover:bg-stone-700 text-sand-200 border border-stone-700 rounded-lg transition-colors text-xs font-medium flex items-center gap-1.5"
-                      >
-                        <FileText className="h-3.5 w-3.5 text-sage-400" />
-                        PDF
-                      </a>
-                      <Link
-                        to={`/results/${analysis.id}`}
-                        className="px-4 py-2 bg-sage-500/20 hover:bg-sage-500/40 text-sage-300 rounded-lg transition-colors whitespace-nowrap text-xs font-medium"
-                      >
-                        View
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </motion.div>
-
-        {/* AI Follow-Up Modal */}
-        <AnimatePresence>
-          {showFollowUpModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a122a]/80 backdrop-blur-sm">
-              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-[#111b36] border border-stone-700 rounded-3xl p-8 max-w-lg w-full shadow-2xl">
-                <h2 className="text-2xl font-bold text-sand-100 mb-2">Run AI Milestone Follow-Up</h2>
-                <p className="text-xs text-sand-400 mb-6">
-                  Select your current venture stage and enter progress notes to generate launch tactics and an investor update.
-                </p>
-
-                <form onSubmit={handleRunFollowUp} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Target Stage</label>
-                    <select
-                      value={currentStage}
-                      onChange={e => setCurrentStage(e.target.value)}
-                      className="w-full bg-[#0a122a] border border-stone-700 text-sand-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sage-500"
-                    >
-                      <option value="mvp">MVP Building Stage (Month 1)</option>
-                      <option value="prelaunch">Pre-Launch & Beta Stage (Month 2-3)</option>
-                      <option value="launch">Market Launch Stage (Month 3+)</option>
-                      <option value="growth">Growth & Scaling Stage</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">What progress have you made?</label>
-                    <textarea
-                      value={progressNotes}
-                      onChange={e => setProgressNotes(e.target.value)}
-                      placeholder="e.g. Built frontend MVP, gathered 40 email waitlist signups, preparing launch on Product Hunt..."
-                      className="w-full bg-[#0a122a] border border-stone-700 text-sand-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sage-500 h-28 resize-none"
-                    />
-                  </div>
-
-                  <div className="flex gap-4 pt-4 border-t border-stone-800">
-                    <button type="button" onClick={() => setShowFollowUpModal(false)} className="flex-1 py-3 text-stone-400 hover:text-sand-200 font-medium text-sm">Cancel</button>
-                    <button
-                      type="submit"
-                      disabled={generatingFollowUp}
-                      className="flex-1 py-3 bg-sage-500 hover:bg-sage-400 text-ink-900 font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm disabled:opacity-50"
-                    >
-                      {generatingFollowUp ? <><Sparkles className="h-4 w-4 animate-spin" /> Generating...</> : <><Sparkles className="h-4 w-4" /> Generate Playbook</>}
-                    </button>
-                  </div>
-                </form>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+          {followUpError && <p role="alert" className="text-sm text-rose-300">{followUpError}</p>}
+          <div className="flex gap-4 pt-4 border-t border-stone-800">
+            <button type="button" disabled={generatingFollowUp} onClick={() => checkIn.current?.close()} className="flex-1 py-3 text-stone-400 hover:text-sand-200 font-medium text-sm">Cancel</button>
+            <button
+              type="submit"
+              disabled={generatingFollowUp}
+              className="flex-1 py-3 bg-sage-400 hover:bg-sage-300 text-ink-900 font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+            >
+              {generatingFollowUp ? <><Sparkles className="h-4 w-4 animate-spin" /> Generating...</> : <><Sparkles className="h-4 w-4" /> Generate Playbook</>}
+            </button>
+          </div>
+        </form>
+      </dialog>
     </div>
   );
 };

@@ -1,39 +1,31 @@
-
-.App {
-  text-align: center;
+.site-width {
+  @apply w-full max-w-7xl mx-auto px-4 sm:px-8;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.section-title {
+  @apply text-sand-100 font-semibold tracking-tight text-3xl sm:text-4xl lg:text-5xl;
+  text-wrap: balance;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+.workspace-title {
+  @apply text-2xl sm:text-3xl font-semibold tracking-tight text-sand-100;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+.workspace-panel {
+  @apply rounded-2xl bg-[#111b36] p-5 sm:p-6 min-w-0;
 }
 
-.App-link {
-  color: #61dafb;
+.action-link {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-sage-400 px-5 py-3 text-sm font-semibold text-ink-900 transition-colors hover:bg-sage-300 disabled:opacity-50;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
+:where(a, button, summary, select, input, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-width * {
+    transition-duration: 0s;
   }
 }

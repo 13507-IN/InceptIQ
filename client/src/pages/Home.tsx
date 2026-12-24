@@ -5,8 +5,9 @@ import { AuthContext, AuthContextValue } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
+import { Plans } from '../components/Plans';
 import WeeklySpotlight from '../components/WeeklySpotlight';
-import { ArrowRight, Rocket, Sparkles, ShieldCheck, LineChart, Users, CheckCircle2, PenTool, BrainCircuit, Flag, Lightbulb, Clock, Star } from 'lucide-react';
+import { ArrowRight, Rocket, Sparkles, ShieldCheck, CheckCircle2, Lightbulb, Clock, Star } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -27,7 +28,7 @@ const Home: React.FC = () => {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const analysisCtaHref = token ? '/analysis' : '/login';
   const analysisCtaLabel = token ? 'Start Free Analysis' : 'Sign in to start';
-  const finalCtaLabel = token ? 'Launch Analysis' : 'Sign in to start';
+  const [topic, setTopic] = useState(0);
 
   useEffect(() => {
     const load = async () => {
@@ -150,41 +151,14 @@ const Home: React.FC = () => {
         repeat: -1
       });
 
-      gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 40, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse'
-            }
-          }
-        );
-      });
-
-      gsap.utils.toArray<HTMLElement>('.feature-card').forEach((el, i) => {
-        gsap.fromTo(
-          el,
-          { y: 30, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            ease: 'power3.out',
-            delay: i * 0.08,
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 85%'
-            }
-          }
-        );
-      });
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.utils.toArray<HTMLElement>('.reveal').forEach(el => {
+          gsap.from(el.children, {
+            y: 18, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 92%', once: true }
+          });
+        });
+      }
 
       gsap.utils.toArray<HTMLElement>('.stat-card').forEach((el, i) => {
         gsap.fromTo(
@@ -235,23 +209,6 @@ const Home: React.FC = () => {
         });
       });
 
-      gsap.utils.toArray<HTMLElement>('.tilt-card').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 20, opacity: 0, rotate: -1 },
-          {
-            y: 0,
-            opacity: 1,
-            rotate: 0,
-            duration: 0.8,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 85%'
-            }
-          }
-        );
-      });
     }, rootRef);
 
     return () => {
@@ -260,41 +217,27 @@ const Home: React.FC = () => {
     };
   }, []);
 
-  const steps = [
+  const topics = [
     {
-      title: 'Describe the idea',
-      description: 'Share your concept, market, and business model in one focused form.',
-      icon: PenTool
+      name: 'Market',
+      question: 'Who needs this most?',
+      finding: 'Start with independent bike shops that still book repairs by phone. A missed call during a busy shift can mean a lost booking.',
+      action: 'Ask five shops to count missed booking calls for a week.'
     },
     {
-      title: 'AI deep scan',
-      description: 'Dristi AI analyzes uniqueness, market viability, and competitive pressure.',
-      icon: BrainCircuit
+      name: 'Competition',
+      question: 'Why switch from a calendar?',
+      finding: 'A calendar can reserve time. A repair booking also needs to account for available parts, workbench space and mechanic skills.',
+      action: 'Prototype a booking that checks all three before offering a time.'
     },
     {
-      title: 'Actionable strategy',
-      description: 'Get a clear score, risks, and next steps you can execute today.',
-      icon: Flag
+      name: 'Risk',
+      question: 'What could slow adoption?',
+      finding: 'Shop owners may give up if they have to enter the same repair in both the booking tool and their existing calendar.',
+      action: 'Test a calendar sync with one shop before building a full dashboard.'
     }
   ];
-
-  const highlights = [
-    {
-      icon: LineChart,
-      title: 'Market clarity',
-      description: 'Understand market size, demand signals, and the strongest entry angle.'
-    },
-    {
-      icon: ShieldCheck,
-      title: 'Risk mapping',
-      description: 'Identify blind spots early and get mitigation tactics tailored to your idea.'
-    },
-    {
-      icon: Users,
-      title: 'Competition radar',
-      description: 'See where you can win and where you should differentiate.'
-    }
-  ];
+  const insight = topics[topic];
 
   const metrics = [
     { label: 'Ideas analyzed', value: 18000, suffix: '+', decimals: 0, icon: Lightbulb },
@@ -526,226 +469,77 @@ const Home: React.FC = () => {
         {/* Weekly Spotlight */}
         <WeeklySpotlight />
 
-        {/* Strategy Steps */}
-        <section className="reveal py-24">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-12">
-            <div className="lg:w-1/2">
-              <h2 className="text-3xl sm:text-4xl font-semibold text-sand-100">A founder-friendly strategy workflow</h2>
-              <p className="mt-4 text-sand-400 max-w-lg">
-                Build momentum fast with a structured path from idea to actionable plan. Each section is
-                designed to reduce ambiguity and accelerate your next move.
-              </p>
-            </div>
-            <div className="lg:w-1/2 grid gap-6">
-              {steps.map((step, index) => {
-                const StepIcon = step.icon;
-                return (
-                <Card key={step.title} className="feature-card bg-sand-100/5 border border-sand-100/10">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="flex flex-col items-center gap-2">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sage-500/15 border border-sage-400/30">
-                          <StepIcon className="h-5 w-5 text-sage-300" />
-                        </div>
-                        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-sand-400">
-                          Step {index + 1}
-                        </div>
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-sand-100">{step.title}</h3>
-                        <p className="text-sand-400 mt-2">{step.description}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-              })}
-            </div>
-          </div>
-        </div>
-        </section>
-
-        {/* Feature Highlights */}
-        <section className="reveal py-24 bg-gradient-to-b from-[#0a122a] via-[#111b36] to-[#0a122a]">
-        <div className="container mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto">
-            <h2 className="text-3xl sm:text-4xl font-semibold text-sand-100">Deep intelligence, not generic advice</h2>
-            <p className="mt-4 text-sand-400">
-              Each report connects market data with your inputs to deliver a grounded plan you can trust.
-            </p>
-          </div>
-          <div className="mt-12 grid md:grid-cols-3 gap-6">
-            {highlights.map((item) => (
-              <Card key={item.title} className="feature-card bg-sand-100/5 border border-sand-100/10">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sage-500/15 border border-sage-400/30">
-                      <item.icon className="h-6 w-6 text-sage-300" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-sand-100">{item.title}</h3>
-                      <p className="mt-2 text-sand-400 text-sm">{item.description}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-        </section>
-
-        {/* Social Proof */}
-        <section className="reveal py-24">
-        <div className="container mx-auto px-6 grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-center">
+        <section className="site-width reveal grid lg:grid-cols-[2fr_3fr] gap-10 lg:gap-16 py-16 lg:py-28 items-center">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-semibold text-sand-100">Built for solo founders and fast teams</h2>
-            <p className="mt-4 text-sand-400">
-              Validate new ideas, explore pivots, and align your team with a shared strategy output.
+            <h2 className="section-title">Inside a startup report</h2>
+            <p className="mt-6 text-lg leading-relaxed text-sand-300">
+              Describe your idea or upload a pitch deck. Dristi AI examines the market, competition and risks, then gives you a score and a plan for your first week.
             </p>
-            <div className="mt-6 space-y-3">
-              {['Shareable PDF reports', 'Community feedback loop', 'Team collaboration tools'].map((item) => (
-                <div key={item} className="flex items-center gap-3 text-sand-300">
-                  <CheckCircle2 className="h-4 w-4 text-sage-300" />
-                  <span>{item}</span>
-                </div>
+            <Link to="/documentation" className="mt-6 inline-flex items-center gap-2 font-medium text-sage-300 hover:underline">
+              How analysis works <ArrowRight size={18} />
+            </Link>
+          </div>
+          <div data-ui="" className="bg-[#111b36] rounded-2xl p-5 sm:p-9">
+            <p className="text-sm text-sand-400">Example report</p>
+            <h3 className="mt-2 text-2xl font-medium text-sand-100">Bike repair bookings</h3>
+            <div className="flex gap-5 sm:gap-8 mt-5 border-b border-white/10" role="group" aria-label="Report section">
+              {topics.map((item, i) => (
+                <button key={item.name} onClick={() => setTopic(i)} aria-pressed={topic === i}
+                  className="text-sm sm:text-base font-medium py-3 border-b border-transparent text-sand-400 hover:text-white aria-pressed:text-sage-300 aria-pressed:border-sage-300">
+                  {item.name}
+                </button>
               ))}
             </div>
-          </div>
-          <div className="relative">
-            <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-sage-500/20 blur-3xl" />
-            <div className="relative overflow-hidden rounded-3xl border border-sand-100/10 bg-sand-100/5 tilt-card">
-              <img
-                src="/@LofiMidnight24.jpg"
-                alt="Founders collaborating on strategy"
-                className="w-full h-64 object-cover"
-              />
-              <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-full border border-sand-100/20 bg-[#0a122a]/80 px-4 py-2 text-xs text-sand-200 backdrop-blur">
-                <Users className="h-4 w-4 text-sage-300" />
-                1.2k founders collaborating
-              </div>
-              <div className="absolute top-4 right-4 flex items-center gap-2 rounded-full border border-sand-100/20 bg-[#0a122a]/80 px-3 py-2 text-xs text-sand-200 backdrop-blur">
-                <Sparkles className="h-4 w-4 text-sand-200" />
-                24h turnaround
+            <div aria-live="polite" className="mt-6">
+              <p className="text-xl text-sand-100 font-medium">{insight.question}</p>
+              <p className="mt-3 leading-relaxed text-sand-300">{insight.finding}</p>
+              <div className="flex items-start gap-3 mt-6 bg-ink-900 rounded-xl p-4">
+                <CheckCircle2 className="shrink-0 mt-0.5 text-sage-300" size={19} />
+                <p className="text-sm leading-relaxed">{insight.action}</p>
               </div>
             </div>
-            <img
-              src="/logo-main.png"
-              alt="InceptIQ logo"
-              className="w-40 h-40 rounded-3xl border border-sand-100/10 bg-sand-100/5 p-6 object-contain mt-8"
-            />
-            <div className="mt-8 grid gap-4">
-              <Card className="bg-sand-100/5 border border-sand-100/10">
-                <CardContent className="p-5">
-                  <p className="text-sm text-sand-400">"We used the report to prep for our seed deck in 48 hours."</p>
-                  <p className="mt-3 text-sm text-sand-100">- Ari, B2B SaaS founder</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-sand-100/5 border border-sand-100/10">
-                <CardContent className="p-5">
-                  <p className="text-sm text-sand-400">"It helped us spot a go-to-market gap before launch."</p>
-                  <p className="mt-3 text-sm text-sand-100">- Miko, Marketplace builder</p>
-                </CardContent>
-              </Card>
-            </div>
           </div>
-        </div>
         </section>
 
-        {/* Pricing */}
-        <section className="reveal py-24 bg-[#0f1a33]">
-        <div className="container mx-auto px-6 text-center">
-          <h2 className="text-3xl sm:text-4xl font-semibold text-sand-100">Simple, transparent pricing</h2>
-          <p className="mt-4 text-sand-400">Start free today. Upgrade only when you need advanced insights.</p>
-          <div className="mt-10 grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <Card className="bg-sand-100/5 border border-sand-100/10">
-              <CardContent className="p-6">
-                <div className="text-sm uppercase text-sand-400">Starter</div>
-                <div className="text-3xl font-semibold mt-2 text-sand-100">Free</div>
-                <p className="mt-3 text-sand-400">Perfect for exploring new ideas.</p>
-                <ul className="mt-6 space-y-2 text-sm text-sand-300">
-                  <li>1 analysis per day</li>
-                  <li>Community publishing</li>
-                  <li>PDF export</li>
-                </ul>
-              </CardContent>
-            </Card>
-            <Card className="bg-gradient-to-br from-sage-500/20 to-sand-200/10 border border-sage-400/30">
-              <CardContent className="p-6">
-                <div className="text-sm uppercase text-sage-200">Growth</div>
-                <div className="text-3xl font-semibold mt-2 text-sand-100">$29/mo</div>
-                <p className="mt-3 text-sand-300">For teams running multiple validations.</p>
-                <ul className="mt-6 space-y-2 text-sm text-sand-200">
-                  <li>Unlimited analyses</li>
-                  <li>Team collaboration</li>
-                  <li>Priority AI queue</li>
-                </ul>
-                <div className="mt-6">
-                  <Button className="bg-sand-200 text-ink-900 font-semibold px-4 py-2 rounded-full" asChild>
-                    <Link to="/pricing" className="flex items-center gap-2">
-                      View full pricing
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-        </section>
-
-        {/* Final CTA */}
-        <section className="reveal py-24">
-        <div className="container mx-auto px-6">
-          <div className="relative overflow-hidden rounded-3xl border border-sand-100/10 bg-gradient-to-r from-sage-500/20 via-sand-200/10 to-sage-400/10 p-12">
-            <div className="absolute inset-0 opacity-30">
-              <svg width="100%" height="100%" viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0 180C120 140 240 220 360 180C480 140 600 200 720 160" stroke="#E7DECD" strokeWidth="2" />
-              </svg>
-            </div>
-            <div className="relative">
-              <h2 className="text-3xl sm:text-4xl font-semibold text-sand-100">Ready to validate your next big move?</h2>
-              <p className="mt-4 text-sand-300 max-w-xl">
-                Start your analysis in minutes and turn your idea into a clear, actionable strategy.
+        <section className="bg-[#0f1a33]">
+          <div className="site-width reveal grid lg:grid-cols-[3fr_2fr] items-center gap-10 lg:gap-16 py-16 lg:py-24">
+            <img className="rounded-2xl aspect-video w-full object-cover" loading="lazy" src="/@LofiMidnight24.jpg" alt="An illustration of a founder working beside a laptop at night" />
+            <div>
+              <h2 className="section-title">Get a second opinion</h2>
+              <p className="mt-6 text-lg leading-relaxed text-sand-300">
+                Share the PDF with your team or publish your idea to the community. Your AI report stays private when you post.
               </p>
-              <div className="mt-6 flex flex-col sm:flex-row gap-4">
-                <Button className="btn-secondary rounded-full group glow-effect" asChild>
-                  <Link to={analysisCtaHref} className="flex items-center gap-2">
-                    {finalCtaLabel}
-                    <Rocket className="h-4 w-4 group-hover:-translate-y-1 transition-transform" />
-                  </Link>
-                </Button>
-                <Button className="btn-primary rounded-full bg-transparent border border-sand-200/40 text-sand-100 hover:bg-sand-100/10 px-6 py-3" asChild>
-                  <Link to="/documentation">See how it works</Link>
-                </Button>
-              </div>
+              <Link to="/community" className="inline-flex items-center gap-2 text-sage-300 hover:underline mt-6">Explore community ideas <ArrowRight size={18} /></Link>
             </div>
           </div>
-        </div>
         </section>
 
-        {/* Recent analyses */}
-        {requests && requests.length > 0 && (
-          <section className="reveal py-20">
-          <div className="container mx-auto px-6">
-            <h3 className="text-2xl font-semibold mb-6 text-sand-100">Your recent analyses</h3>
-            <div className="grid md:grid-cols-2 gap-4">
-              {requests.map((r) => (
-                <Card key={r.id} className="bg-sand-100/5 border border-sand-100/10">
-                  <CardContent className="p-5">
-                    <div className="text-xs text-sand-400">{new Date(r.createdAt).toLocaleString()}</div>
-                    <div className="text-lg font-semibold mt-2 text-sand-100">{r.input?.ideaTitle || 'Untitled'}</div>
-                    <div className="text-sm text-sand-400 mt-2">
-                      {(r.input?.ideaDescription || '').slice(0, 140)}
-                      {(r.input?.ideaDescription || '').length > 140 ? '...' : ''}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+        <section className="site-width reveal py-16 lg:py-28">
+          <div className="flex flex-wrap items-end justify-between gap-5 mb-10">
+            <h2 className="section-title">Start with one idea</h2>
+            <p className="text-sand-400 text-lg">Your first analysis is free. So is one every day after that.</p>
           </div>
+          <Plans preview />
+        </section>
+
+        {requests.length > 0 && (
+          <section className="site-width pb-16">
+            <h2 className="text-2xl font-semibold mb-5">Recent analyses</h2>
+            {requests.slice(0, 3).map(request => (
+              <Link key={request.id} to={`/results/${request.id}`} className="flex justify-between items-center gap-4 py-4 hover:text-sage-300">
+                <span className="truncate">{request.input?.ideaTitle || 'Untitled'}</span>
+                <span className="flex items-center gap-3 text-sm">{new Date(request.createdAt).toLocaleDateString()} <ArrowRight size={16} /></span>
+              </Link>
+            ))}
+            <Link to="/founder" className="text-sage-300 hover:underline">View all analyses</Link>
           </section>
         )}
+        <section className="bg-[#0f1a33]">
+          <div className="site-width reveal flex flex-wrap items-center justify-between gap-6 py-14 sm:py-20">
+            <h2 className="section-title">What will you test first?</h2>
+            <Link className="action-link" to={analysisCtaHref}>{analysisCtaLabel} <Rocket size={18} /></Link>
+          </div>
+        </section>
       </div>
     </div>
   );

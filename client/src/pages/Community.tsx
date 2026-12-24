@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Users, Loader2, AlertCircle, Sparkles, ThumbsUp, ThumbsDown, Heart, TrendingUp, Mail, Briefcase, Trash2, Handshake } from 'lucide-react';
+import { Search, Loader2, AlertCircle, Sparkles, ThumbsUp, ThumbsDown, Heart, TrendingUp, Mail, Trash2, Handshake } from 'lucide-react';
 import { apiService } from '../services/api';
 import { CommunityPost } from '../types';
 import { AuthContext } from '../contexts/AuthContext';
@@ -22,23 +21,25 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
   const [interesting, setInteresting] = useState<Record<string, boolean>>({});
 
   const isProjects = variant === 'projects';
-  const title = isProjects ? 'Projects' : 'Community Ideas';
+  const title = isProjects ? 'Projects' : 'Community ideas';
   const description = isProjects
     ? 'Review startup projects shared by founders. Vote to surface strong ideas and connect directly with project owners.'
-    : 'Share ideas and get feedback from the public. Community posts only include the form details you entered, not the AI report.';
+    : 'Get feedback on your idea. Only the details you publish are public. Your AI report stays private.';
   const showPublish = !isProjects;
   const showContact = isProjects;
-  const headerIcon = isProjects ? Briefcase : Users;
+  const [search, setSearch] = useState('');
+  const [order, setOrder] = useState('recent');
+  const [attempt, setAttempt] = useState(0);
   const sidebarTitle = isProjects ? 'Top Projects' : 'Top Voted';
   const sidebarSubtitle = isProjects ? 'Investor favorites right now' : 'Community favorites right now';
 
-  const HeaderIcon = headerIcon;
   const DESCRIPTION_LIMIT = 220;
 
   useEffect(() => {
     const loadPosts = async () => {
       try {
         setLoading(true);
+        setLoadError(null);
         const data = await apiService.listCommunityPosts();
         setPosts(data);
       } catch (err: any) {
@@ -48,20 +49,7 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
       }
     };
     loadPosts();
-  }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08 }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 16 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.45 } }
-  };
+  }, [attempt]);
 
   const truncateText = (value: string, limit: number) => (
     value.length > limit ? `${value.slice(0, limit).trim()}...` : value
@@ -71,15 +59,21 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
     (post.upvotes ?? 0) + Math.round((post.likes ?? 0) * 0.5) - (post.downvotes ?? 0)
   );
 
-  const topPosts = [...posts]
+  const filtered = posts.filter(({ idea }) =>
+    [idea.ideaTitle, idea.ideaDescription, idea.industry].some(value => value?.toLowerCase().includes(search.trim().toLowerCase()))
+  );
+  const ranked = [...filtered]
     .sort((a, b) => {
       const scoreDiff = getVoteScore(b) - getVoteScore(a);
       if (scoreDiff !== 0) return scoreDiff;
       const likeDiff = (b.likes ?? 0) - (a.likes ?? 0);
       if (likeDiff !== 0) return likeDiff;
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    })
-    .slice(0, 5);
+    });
+  const topPosts = ranked.slice(0, 5);
+  const visiblePosts = order === 'popular' ? ranked : filtered.sort((a, b) =>
+    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
 
   const [matchedPostsMap, setMatchedPostsMap] = useState<Record<string, boolean>>({});
 
@@ -133,39 +127,18 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
   };
 
   return (
-    <motion.div
-      className="w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-10"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <motion.div
-        className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10"
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-      >
+    <div className="site-width py-8 sm:py-10">
+      <div className="flex flex-wrap items-center justify-between gap-5 mb-8">
         <div>
-          <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg">
-              <HeaderIcon className="h-6 w-6 text-white" />
-            </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white">{title}</h1>
-          </div>
-          <p className="text-gray-400 max-w-2xl">
-            {description}
-          </p>
+          <h1 className="workspace-title">{title}</h1>
+          <p className="text-gray-300 max-w-2xl mt-2">{description}</p>
         </div>
         {showPublish && (
-          <Link
-            to="/community/publish"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-medium hover:from-blue-700 hover:to-emerald-600 transition-all"
-          >
-            <Sparkles className="h-4 w-4" />
-            Publish New Idea
+          <Link to="/community/publish" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white font-semibold hover:brightness-110">
+            <Sparkles size={17} /> Publish an idea
           </Link>
         )}
-      </motion.div>
+      </div>
 
       {loading && (
         <div className="flex items-center gap-3 text-gray-300">
@@ -178,6 +151,7 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
         <div className="flex items-center gap-3 text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg p-4">
           <AlertCircle className="h-5 w-5" />
           <span>{loadError}</span>
+          <button className="ml-auto text-sand-100 underline" onClick={() => setAttempt(attempt + 1)}>Try again</button>
         </div>
       )}
 
@@ -197,14 +171,22 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
       )}
 
       {!loading && !loadError && posts.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] gap-8 items-start">
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {posts.map(post => {
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+          <div className="min-w-0 space-y-4">
+            <div className="flex flex-wrap gap-3 justify-between">
+              <label className="flex items-center gap-3 rounded-xl border border-gray-600 py-3 px-4 text-gray-400 flex-1">
+                <Search size={18} />
+                <input className="flex-1 w-32 bg-transparent text-white text-sm placeholder:text-gray-400" type="search"
+                  value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ideas" aria-label="Search by idea or industry" />
+              </label>
+              <select className="rounded-xl border border-gray-600 px-3 py-3 text-sm bg-ink-900 text-gray-200" aria-label="Sort by"
+                value={order} onChange={e => setOrder(e.target.value)}>
+                <option value="recent">Newest first</option>
+                <option value="popular">Top voted</option>
+              </select>
+            </div>
+            {!visiblePosts.length && <p className="py-8 text-gray-300">No matches. <button className="underline" onClick={() => setSearch('')}>Clear search</button></p>}
+            {visiblePosts.map(post => {
               const description = post.idea.ideaDescription || '';
               const isLong = description.length > DESCRIPTION_LIMIT;
               const isExpanded = expandedPosts[post.id];
@@ -227,21 +209,13 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
               const isInteresting = interesting[post.id];
 
               return (
-                <motion.div
-                  key={post.id}
-                  variants={itemVariants}
-                  className={`border rounded-lg p-6 shadow-xl transition-all ${
-                    isMatched 
-                      ? 'bg-gradient-to-br from-indigo-900/60 to-purple-900/40 border-indigo-500/60 shadow-indigo-500/20' 
-                      : 'bg-gradient-to-br from-gray-800/60 to-gray-900/60 border-gray-700/50'
-                  }`}
-                >
+                <article key={post.id} className={`rounded-2xl p-5 sm:p-6 border [overflow-wrap:anywhere] ${isMatched ? 'bg-indigo-900/40 border-indigo-500/60' : 'bg-gray-900/60 border-gray-700/60'}`}>
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-xl font-semibold text-white">{post.idea.ideaTitle}</h3>
                         {isMatched && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500 text-white uppercase tracking-wider animate-pulse">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-800 text-white">
                             <Sparkles className="w-3 h-3 mr-1" />
                             Matched
                           </span>
@@ -256,7 +230,7 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
                         type="button"
                         onClick={() => handleDelete(post.id)}
                         disabled={isDeleting}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-red-500/40 bg-red-500/10 text-red-200 text-xs font-semibold hover:bg-red-500/20 transition disabled:opacity-50"
+                        className="inline-flex items-center min-h-10 gap-2 px-3 py-2 rounded-lg border border-red-500/40 bg-red-500/10 text-red-200 text-xs font-semibold hover:bg-red-500/20 transition disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         {isDeleting ? 'Deleting...' : 'Delete'}
@@ -279,27 +253,30 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
                   <div className="flex flex-wrap items-center gap-2 mt-4 mb-4">
                     <button
                       type="button"
+                      aria-label={`Upvote ${post.idea.ideaTitle}`}
                       onClick={() => handleVote(post.id, 'up')}
                       disabled={isVoting}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-xs font-medium hover:bg-emerald-500/20 transition disabled:opacity-50"
+                      className="inline-flex items-center min-h-10 gap-2 px-3 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-xs font-medium hover:bg-emerald-500/20 transition disabled:opacity-50"
                     >
                       <ThumbsUp className="h-3.5 w-3.5" />
                       <span>{post.upvotes ?? 0}</span>
                     </button>
                     <button
                       type="button"
+                      aria-label={`Downvote ${post.idea.ideaTitle}`}
                       onClick={() => handleVote(post.id, 'down')}
                       disabled={isVoting}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs font-medium hover:bg-amber-500/20 transition disabled:opacity-50"
+                      className="inline-flex items-center min-h-10 gap-2 px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs font-medium hover:bg-amber-500/20 transition disabled:opacity-50"
                     >
                       <ThumbsDown className="h-3.5 w-3.5" />
                       <span>{post.downvotes ?? 0}</span>
                     </button>
                     <button
                       type="button"
+                      aria-label={`Like ${post.idea.ideaTitle}`}
                       onClick={() => handleVote(post.id, 'like')}
                       disabled={isVoting}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs font-medium hover:bg-rose-500/20 transition disabled:opacity-50"
+                      className="inline-flex items-center min-h-10 gap-2 px-3 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs font-medium hover:bg-rose-500/20 transition disabled:opacity-50"
                     >
                       <Heart className="h-3.5 w-3.5" />
                       <span>{post.likes ?? 0}</span>
@@ -308,32 +285,32 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
 
                   <div className="flex flex-wrap gap-2 mb-4">
                     {post.idea.ideaType && (
-                      <span className="text-xs px-2 py-1 rounded-md bg-gray-500/10 text-gray-200 border border-gray-500/30 uppercase">
+                      <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-gray-300">
                         {post.idea.ideaType}
                       </span>
                     )}
                     {post.idea.targetMarket && (
-                      <span className="text-xs px-2 py-1 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/30">
+                      <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-gray-300">
                         Target: {post.idea.targetMarket}
                       </span>
                     )}
                     {post.idea.businessModel && (
-                      <span className="text-xs px-2 py-1 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/30">
+                      <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-gray-300">
                         Model: {post.idea.businessModel}
                       </span>
                     )}
                     {post.idea.industry && (
-                      <span className="text-xs px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                      <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-gray-300">
                         Industry: {post.idea.industry}
                       </span>
                     )}
                     {post.idea.budget && (
-                      <span className="text-xs px-2 py-1 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                      <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-gray-300">
                         Budget: {post.idea.budget}
                       </span>
                     )}
                     {post.idea.timeline && (
-                      <span className="text-xs px-2 py-1 rounded-md bg-rose-500/10 text-rose-300 border border-rose-500/30">
+                      <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-gray-300">
                         Timeline: {post.idea.timeline}
                       </span>
                     )}
@@ -392,19 +369,19 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
                   <div className="text-xs text-gray-400">
                     {showContact ? 'Project owner' : 'Posted by'} {authorLabel}
                   </div>
-                </motion.div>
+                </article>
               );
             })}
-          </motion.div>
+          </div>
 
           <div className="space-y-4 lg:sticky lg:top-24">
-            <div className="bg-gradient-to-br from-gray-900/70 to-gray-800/50 border border-gray-700/60 rounded-lg p-5 shadow-lg">
+            <div className="bg-gray-900/60 border border-gray-700/60 rounded-2xl p-5">
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 rounded-lg bg-emerald-500/15">
+                <div className="mr-1">
                   <TrendingUp className="h-4 w-4 text-emerald-300" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-white uppercase tracking-wide">{sidebarTitle}</h2>
+                  <h2 className="text-base font-semibold text-white">{sidebarTitle}</h2>
                   <p className="text-xs text-gray-400">{sidebarSubtitle}</p>
                 </div>
               </div>
@@ -413,7 +390,7 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
                 {topPosts.map(post => (
                   <div
                     key={post.id}
-                    className="p-3 rounded-xl border border-gray-700/50 bg-gray-900/40"
+                    className="py-3 border-t border-white/10 [overflow-wrap:anywhere]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="text-sm font-semibold text-white">
@@ -452,7 +429,7 @@ const Community: React.FC<CommunityProps> = ({ variant = 'community' }) => {
           </div>
         </div>
       )}
-    </motion.div>
+    </div>
   );
 };
 

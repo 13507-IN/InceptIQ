@@ -55,9 +55,16 @@ const InvestorGuard: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const isWarRoom = location.pathname.includes('/hackathon/warroom');
+  const isLogin = ['/login', '/investor/login'].includes(location.pathname);
+
+  React.useLayoutEffect(() => {
+    if (!location.hash) window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
+
+  if (isLogin) return <main>{children}</main>;
   
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0a122a] via-[#111b36] to-[#0a122a] flex flex-col text-sand-200">
+    <div className="min-h-screen bg-ink-900 flex flex-col text-sand-200">
       {!isWarRoom && <Header />}
       <main className="flex-1">
         {children}
