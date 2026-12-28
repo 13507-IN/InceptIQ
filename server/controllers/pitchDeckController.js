@@ -5,7 +5,7 @@ const { analysisStorage } = require('../utils/storage');
 
 const getAnalysisRecord = async (id, req) => {
   const analysis = analysisStorage.get(id);
-  if (analysis) return { analysis, source: 'memory' };
+  if (analysis && (!analysis.ownerId || analysis.ownerId === req.user?.id)) return { analysis, source: 'memory' };
 
   if (req?.user?.id) {
     const user = await User.findById(req.user.id).lean();

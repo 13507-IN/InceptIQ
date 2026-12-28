@@ -1,3 +1,4 @@
+const { cleanAdvanced } = require('../services/startupReport');
 const aiService = require('../services/aiService');
 const { v4: uuidv4 } = require('uuid');
 const { analysisStorage } = require('../utils/storage');
@@ -16,6 +17,7 @@ const analysisController = {
 
             // Store the complete analysis result
             const analysisResult = {
+                ownerId: req.user.id,
                 id: analysisId,
                 input: ideaData,
                 ...aiResult,
@@ -85,6 +87,7 @@ const analysisController = {
     },
 
     async getAnalysis(req, res) {
+        res.setHeader('Cache-Control', 'private, no-store');
         try {
             const { id } = req.params;
 
@@ -103,7 +106,7 @@ const analysisController = {
             // First check in-memory storage
             let analysis = analysisStorage.get(id);
 
-            if (analysis) {
+            if (analysis && (!analysis.ownerId || analysis.ownerId === req.user?.id)) {
                 console.log(`✅ Analysis found in memory`);
                 console.log(`${'='.repeat(60)}\n`);
                 return res.status(200).json({
@@ -141,7 +144,6 @@ const analysisController = {
             return res.status(404).json({
                 error: 'Analysis not found',
                 message: `No analysis found with ID: ${id}. The analysis may have expired or not been saved.`,
-                availableIds: Array.from(analysisStorage.keys()).slice(-5),
                 hint: 'Try regenerating the analysis from the Analysis page'
             });
 
@@ -241,6 +243,10 @@ const analysisController = {
             }
 
             console.log('✅ PDF fields extracted and returned to client');
+            if (result.data && typeof result.data === 'object') {
+                const value = result.data.advanced;
+                result.data.advanced = cleanAdvanced(value && typeof value === 'object' && !Array.isArray(value) ? value : {}, true);
+            }
             res.status(200).json(result);
 
         } catch (error) {
@@ -293,6 +299,7 @@ const analysisController = {
             });
 
             const analysisResult = {
+                ownerId: req.user.id,
                 id: analysisId,
                 input: ideaData,
                 ...aiResult,
@@ -418,6 +425,7 @@ const analysisController = {
             const { stage, progressNotes } = req.body;
 
             let analysisObj = analysisStorage.get(id);
+            if (analysisObj?.ownerId && analysisObj.ownerId !== req.user?.id) analysisObj = null;
             if (!analysisObj && req.user && req.user.id) {
                 const user = await User.findById(req.user.id).lean();
                 if (user && user.requests) {

@@ -1,3 +1,4 @@
+import StartupDetails from '../components/StartupDetails';
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -75,13 +76,19 @@ const Analysis: React.FC = () => {
     entertainment: 'Entertainment',
     other: 'Other'
   };
+  const [searchEnabled, setSearchEnabled] = useState(false);
+  const checkedSearch = useRef(false);
+  const advanced = formData.advanced || {};
+  const currency = advanced.currency || 'INR';
+  const advancedCount = Object.values(advanced).filter(v => v !== '').length +
+    [formData.targetMarket, formData.businessModel, formData.industry, formData.budget, formData.timeline].filter(Boolean).length;
   const budgetLabels: Record<string, string> = {
-    'under-10k': 'Under INR 10,000',
-    '10k-50k': 'INR 10,000 - INR 50,000',
-    '50k-100k': 'INR 50,000 - INR 100,000',
-    '100k-500k': 'INR 100,000 - INR 500,000',
-    '500k-1m': 'INR 500,000 - INR 1,000,000',
-    'over-1m': 'Over INR 1,000,000'
+    'under-10k': `Under ${currency} 10,000`,
+    '10k-50k': `${currency} 10,000 - ${currency} 50,000`,
+    '50k-100k': `${currency} 50,000 - ${currency} 100,000`,
+    '100k-500k': `${currency} 100,000 - ${currency} 500,000`,
+    '500k-1m': `${currency} 500,000 - ${currency} 1,000,000`,
+    'over-1m': `Over ${currency} 1,000,000`
   };
   const timelineLabels: Record<string, string> = {
     '3-months': 'Within 3 months',
@@ -135,12 +142,12 @@ const Analysis: React.FC = () => {
     const newErrors: FormErrors = {};
     if (!formData.ideaTitle.trim()) {
       newErrors.ideaTitle = 'Idea title is required';
-    } else if (formData.ideaTitle.length < 3) {
+    } else if (formData.ideaTitle.trim().length < 3) {
       newErrors.ideaTitle = 'Title must be at least 3 characters long';
     }
     if (!formData.ideaDescription.trim()) {
       newErrors.ideaDescription = 'Idea description is required';
-    } else if (formData.ideaDescription.length < 10) {
+    } else if (formData.ideaDescription.trim().length < 10) {
       newErrors.ideaDescription = 'Description must be at least 10 characters long';
     }
     setErrors(newErrors);
@@ -200,7 +207,12 @@ const Analysis: React.FC = () => {
         let fieldCount = 0;
 
         Object.keys(result.data).forEach((key: string) => {
-          if (result.data[key] && key in formData) {
+          if (key === 'advanced' && result.data.advanced) {
+            const imported = Object.entries(result.data.advanced).map(([k, v]) => [k, String(v)]);
+            updates.advanced = { ...Object.fromEntries(imported), ...advanced };
+            fieldCount += imported.length;
+          } else if (['ideaTitle','ideaDescription','targetMarket','businessModel','industry','budget','timeline'].includes(key)
+            && typeof result.data[key] === 'string' && result.data[key].trim()) {
             updates[key as keyof StartupIdea] = result.data[key];
             fieldCount++;
           }
@@ -298,7 +310,7 @@ const Analysis: React.FC = () => {
 
     if (!validateForm()) return;
 
-    if (logoUploading || coverUploading) {
+    if (isProcessingPdf || logoUploading || coverUploading) {
       setSubmitError('Please wait for image uploads to finish.');
       return;
     }
@@ -309,19 +321,19 @@ const Analysis: React.FC = () => {
   };
 
   return (
-    <div className="site-width py-8 sm:py-10">
+    <div className="site-width py-5 sm:py-8">
       <h1 className="workspace-title">New analysis</h1>
-      <p className="text-gray-300 mt-2 mb-7">Describe your startup or import a pitch deck to assess its market, competition and risks.</p>
+      <p className="text-gray-300 mt-2 mb-5">Start with a title and description. Everything else is optional.</p>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
         <div className="min-w-0">
           <form onSubmit={handleSubmit} className="workspace-panel">
-            <label className="flex items-center gap-4 mb-7 p-4 bg-blue-900/20 rounded-xl border border-dashed border-blue-400/60 hover:border-blue-300 focus-within:ring-2 cursor-pointer">
+            <label className="flex items-center gap-4 mb-5 p-3 bg-blue-900/20 rounded-xl border border-dashed border-blue-400/60 hover:border-blue-300 focus-within:ring-2 cursor-pointer">
               <FileUp className="text-blue-300 shrink-0" size={22} />
               <span className="min-w-0 text-sm text-gray-300">
                 <span className="block text-base text-blue-200 font-medium truncate mb-1">
                   {isProcessingPdf ? 'Processing PDF…' : pdfFileName || 'Import a PDF'}
                 </span>
-                Auto-fill the form from your pitch deck.
+                Use a pitch deck to fill the form.
               </span>
               <input type="file" className="sr-only" accept=".pdf" onChange={handlePdfUpload} disabled={isProcessingPdf} />
             </label>
@@ -335,18 +347,14 @@ const Analysis: React.FC = () => {
               >
                 <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
                 <p className="text-green-300 text-sm font-medium">
-                  Successfully extracted <strong>{pdfProcessedCount}</strong> field{pdfProcessedCount !== 1 ? 's' : ''} from your PDF
+                  Successfully extracted <strong>{pdfProcessedCount}</strong> field{pdfProcessedCount !== 1 ? 's' : ''} from your PDF. Review any imported advanced details before submitting.
                 </p>
               </motion.div>
             )}
 
             {/* Your idea */}
-            <div className="mb-8 scroll-mt-24" ref={formSectionRef}>
-              <div className="flex items-center gap-2 mb-6">
-                <h2 className="text-xl font-medium text-white">Your idea</h2>
-              </div>
-
-              <div className="space-y-6">
+            <div className="mb-5 scroll-mt-24" ref={formSectionRef}>
+              <div className="space-y-4">
                 {/* Title */}
                 <div>
                   <label htmlFor="ideaTitle" className="block text-sm font-medium text-gray-300 mb-2">
@@ -377,7 +385,7 @@ const Analysis: React.FC = () => {
                     name="ideaDescription"
                     value={formData.ideaDescription}
                     onChange={handleInputChange}
-                    rows={6}
+                    rows={4}
                     placeholder="Who has the problem, and how will you solve it?"
                     maxLength={5000}
                     className={`w-full bg-gray-900/50 border text-white placeholder-gray-400 rounded-lg py-3 px-4 focus:outline-none focus:ring-2 transition-all resize-none ${errors.ideaDescription ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-700 focus:border-blue-500 focus:ring-blue-500/20'
@@ -389,12 +397,22 @@ const Analysis: React.FC = () => {
               </div>
             </div>
 
+            <details className="mb-5 border-y border-gray-700" onToggle={event => {
+              if (event.currentTarget.open && !checkedSearch.current) {
+                checkedSearch.current = true;
+                apiService.getResearchAvailability().then(setSearchEnabled).catch(() => setSearchEnabled(false));
+              }
+            }}>
+              <summary className="cursor-pointer py-4 text-base font-medium text-white">
+                Advanced startup details <span className="text-sm text-gray-400">(optional{advancedCount ? ', ' + advancedCount + ' filled' : ''})</span>
+              </summary>
+              <p className="mb-5 text-sm text-gray-300">Fill in only what you know. Closing this section keeps your answers for the report.</p>
             {/* Market and planning */}
             <motion.div className="mb-10">
               <div className="flex items-center gap-2 mb-6">
                 <h2 className="text-xl font-medium text-white">Market and planning</h2>
               </div>
-              <p className="text-gray-400 mb-6">These optional details help tailor your report.</p>
+              <p className="text-gray-400 mb-6">Your launch budget uses the currency selected under Pricing and costs.</p>
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
@@ -460,12 +478,7 @@ const Analysis: React.FC = () => {
                     <Wallet className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 transition-colors duration-200 group-hover:text-blue-300 group-focus-within:text-blue-300" />
                     <select id="budget" name="budget" value={formData.budget} onChange={handleInputChange} className={`${selectClassName} ${getSelectTextClassName(formData.budget)}`}>
                       <option value="">Select budget range</option>
-                      <option value="under-10k">Under INR 10,000</option>
-                      <option value="10k-50k">INR 10,000 - INR 50,000</option>
-                      <option value="50k-100k">INR 50,000 - INR 100,000</option>
-                      <option value="100k-500k">INR 100,000 - INR 500,000</option>
-                      <option value="500k-1m">INR 500,000 - INR 1,000,000</option>
-                      <option value="over-1m">Over INR 1,000,000</option>
+                      {Object.entries(budgetLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
                       <ChevronDown className="h-4 w-4 text-gray-400 transition-all duration-200 group-hover:text-gray-200 group-focus-within:text-blue-300 group-focus-within:-rotate-180" />
@@ -495,7 +508,9 @@ const Analysis: React.FC = () => {
               </div>
             </motion.div>
 
-            <details className="group mb-8">
+            <StartupDetails values={advanced} searchEnabled={searchEnabled} onChange={(key, value) =>
+              setFormData(prev => ({ ...prev, advanced: { ...prev.advanced, [key]: value } }))} />
+            <details className="group mb-5 border-t border-gray-700 pt-4">
               <summary className="flex items-center justify-between gap-3 list-none cursor-pointer text-white hover:text-blue-200">
                 <h2 className="text-xl font-medium">Logo and cover image <span className="text-sm text-gray-400">(optional)</span></h2>
                 <ChevronDown size={18} className="group-open:rotate-180" />
@@ -594,6 +609,8 @@ const Analysis: React.FC = () => {
               </div>
             </details>
 
+            </details>
+
             {/* Error */}
             {submitError && (
               <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 p-4 bg-red-900/30 border border-red-500/50 rounded-lg">
@@ -605,16 +622,16 @@ const Analysis: React.FC = () => {
             <motion.div className="flex flex-col items-center">
               <motion.button
                 type="submit"
-                disabled={logoUploading || coverUploading}
+                disabled={isProcessingPdf || logoUploading || coverUploading}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-700 hover:to-emerald-600 text-white font-semibold py-4 px-8 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-lg shadow-lg hover:shadow-xl"
+                className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-7 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 <Send className="h-5 w-5" />
-                Start AI Analysis
+                Start analysis
               </motion.button>
               <p className="text-gray-400 text-sm mt-4 text-center max-w-md">
-                Your results appear as Dristi AI completes each section.
+                Get a demand assessment, financial scenarios and a 90-day plan.
               </p>
             </motion.div>
           </form>
@@ -691,7 +708,7 @@ const Analysis: React.FC = () => {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle className="h-4 w-4 text-emerald-300 mt-0.5 shrink-0" />
-                <span>Add realistic budget and timeline details to improve scoring.</span>
+                <span>A budget and timeline help tailor your 90-day plan.</span>
               </li>
             </ul>
           </div>

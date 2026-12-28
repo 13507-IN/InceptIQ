@@ -1,5 +1,6 @@
 // Analysis types
 export interface StartupIdea {
+  advanced?: Record<string, string>;
   ideaTitle: string;
   ideaDescription: string;
   targetMarket?: string;

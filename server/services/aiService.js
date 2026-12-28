@@ -1,3 +1,4 @@
+const { research } = require('./startupReport');
 const geminiService = require('./geminiService');
 const grokService = require('./grokService');
 
@@ -18,11 +19,13 @@ class AIService {
     }
 
     async analyzeStartupIdea(ideaData) {
-        return this._tryGrok('analyzeStartupIdea', ideaData);
+        const sources = await research(ideaData.advanced?.searchTopic);
+        return this._tryGrok('analyzeStartupIdea', { ...ideaData, sources });
     }
 
     async analyzeStartupIdeaStream(ideaData, onChunk) {
-        return this._tryGrok('analyzeStartupIdeaStream', ideaData, onChunk);
+        const sources = await research(ideaData.advanced?.searchTopic);
+        return this._tryGrok('analyzeStartupIdeaStream', { ...ideaData, sources }, onChunk);
     }
 
     async getQuickInsights(ideaTitle, ideaDescription) {

@@ -27,10 +27,10 @@ interface StreamState {
 
 const ANALYSIS_PHASES = [
     { icon: BrainCircuit, label: 'Understanding your idea', color: 'text-blue-400' },
-    { icon: TrendingUp, label: 'Evaluating market viability', color: 'text-emerald-400' },
+    { icon: TrendingUp, label: 'Evaluating demand and validation gaps', color: 'text-emerald-400' },
     { icon: Swords, label: 'Mapping competitive landscape', color: 'text-amber-400' },
     { icon: ShieldCheck, label: 'Identifying risks & mitigations', color: 'text-rose-400' },
-    { icon: Lightbulb, label: 'Generating opportunities', color: 'text-purple-400' },
+    { icon: Lightbulb, label: 'Planning financial scenarios and the next 90 days', color: 'text-purple-400' },
     { icon: BarChart3, label: 'Computing your overall score', color: 'text-cyan-400' },
 ];
 

@@ -1,0 +1,35 @@
+[
+  {"title":"Customers and demand","fields":[
+    {"key":"stage","label":"Startup stage","options":["Idea","Prototype","MVP","Launched","Scaling"]},
+    {"key":"region","label":"Launch region","hint":"City, country or region"},
+    {"key":"customerType","label":"Customer type","options":["B2B","B2C","B2B2C","B2G","Other"]},
+    {"key":"buyer","label":"Who pays?","hint":"Independent bike shop owners"},
+    {"key":"problem","label":"Problem and frequency","hint":"What happens and how often?"},
+    {"key":"alternatives","label":"Current workaround","hint":"Phone calls and paper diaries"},
+    {"key":"difference","label":"Why would they switch?"},
+    {"key":"competitors","label":"Known competitors"},
+    {"key":"users","label":"Active users","kind":"count"},
+    {"key":"customers","label":"Paying customers","kind":"count"},
+    {"key":"feedback","label":"Evidence from customers","hint":"Interviews, pilots, preorders or objections","kind":"long"},
+    {"key":"searchTopic","label":"Public market research topic","hint":"Bike repair software pricing in India"}
+  ]},
+  {"title":"Pricing and costs","fields":[
+    {"key":"currency","label":"Currency for all amounts","options":["INR","USD","EUR","GBP","CAD","AUD","SGD","AED"]},
+    {"key":"revenue","label":"Current monthly revenue","kind":"money"},
+    {"key":"price","label":"Monthly revenue per paying customer","kind":"money"},
+    {"key":"unitCost","label":"Monthly direct cost per customer","kind":"money"},
+    {"key":"expenses","label":"Monthly fixed costs","kind":"money"},
+    {"key":"capital","label":"Cash available today","kind":"money"},
+    {"key":"cac","label":"Cost to acquire one customer","kind":"money"},
+    {"key":"lifetime","label":"Average lifetime in months","kind":"count"},
+    {"key":"newCustomers","label":"Expected new customers per month","kind":"count"},
+    {"key":"churn","label":"Monthly customer loss (%)","kind":"percent"}
+  ]},
+  {"title":"Team and launch","fields":[
+    {"key":"channels","label":"Acquisition channels"},
+    {"key":"teamSize","label":"Team size","kind":"count"},
+    {"key":"expertise","label":"Skills and industry experience"},
+    {"key":"commitment","label":"Time available","hint":"Two founders, 15 hours each per week"},
+    {"key":"resources","label":"Resources or partnerships","kind":"long"}
+  ]}
+]

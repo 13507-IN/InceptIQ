@@ -1,3 +1,4 @@
+const { sharedCopy } = require('../services/startupReport');
 const User = require('../models/user');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
@@ -161,14 +162,14 @@ const collaborationController = {
           existingRequest.shared = true;
           existingRequest.sharedBy = sharedBy;
           existingRequest.sharedAt = new Date().toISOString();
-          if (!existingRequest.analysis && request.analysis) existingRequest.analysis = request.analysis;
+          if (!existingRequest.analysis && request.analysis) existingRequest.analysis = sharedCopy(request.analysis);
           if (!existingRequest.input && request.input) existingRequest.input = request.input;
           if (!existingRequest.createdAt && request.createdAt) existingRequest.createdAt = request.createdAt;
         } else {
           collaboratorUser.requests.push({
             id,
             input: request.input,
-            analysis: request.analysis,
+            analysis: sharedCopy(request.analysis),
             createdAt: request.createdAt,
             shared: true,
             sharedBy,

@@ -1,3 +1,4 @@
+const startupPdf = require('./startupPdf');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
@@ -67,6 +68,7 @@ class PDFService {
             : null);
 
         return {
+            moatScore: root.moatScore ?? details.moatScore,
             overallScore,
             uniquenessScore,
             marketViabilityScore,
@@ -222,7 +224,7 @@ if (!reportAnalysis.uniqueness?.summary) {
                 // Create PDF document
                 const doc = new PDFDocument({
                     size: 'A4',
-                    margins: { top: 50, bottom: 50, left: 50, right: 50 },
+                    margins: { top: 50, bottom: 85, left: 50, right: 50 },
                     bufferPages: true
                 });
 
@@ -247,6 +249,7 @@ if (!reportAnalysis.uniqueness?.summary) {
                 console.log(`   ✅ Executive Summary added`);
 
                 // Detailed Analysis Sections
+                startupPdf(doc, analysisPayload, this);
                 this.addDetailedAnalysis(doc, reportAnalysis);
                 console.log(`   ✅ Detailed Analysis added`);
 
@@ -428,7 +431,7 @@ if (!reportAnalysis.uniqueness?.summary) {
             { label: 'Uniqueness', value: analysis.uniquenessScore },
             { label: 'Market Viability', value: analysis.marketViabilityScore },
             { label: 'Competition', value: analysis.competitionScore },
-            { label: 'Moat Defensibility', value: analysis.moatScore ?? root.moatScore ?? 'N/A' }
+            { label: 'Moat Defensibility', value: analysis.moatScore ?? 'N/A' }
         ];
 
         let xPos = 210;
@@ -480,6 +483,7 @@ if (!reportAnalysis.uniqueness?.summary) {
               .fillColor('#374151')
               .text(analysis.marketViability?.targetAudience || 'Not specified', 130, doc.y);
 
+          this.addBulletPoints(doc, 'Market trends', analysis.marketViability?.trends || []);
           // Competition Analysis
           this.addSectionHeader(doc, 'Competition Analysis');
           doc.fontSize(11)
@@ -488,6 +492,7 @@ if (!reportAnalysis.uniqueness?.summary) {
 
           doc.moveDown(0.6);
           this.addBulletPoints(doc, 'Direct Competitors:', analysis.competition?.directCompetitors || []);
+          this.addBulletPoints(doc, 'Indirect Competitors', analysis.competition?.indirectCompetitors || []);
           this.addBulletPoints(doc, 'Competitive Advantage:', [analysis.competition?.competitiveAdvantage || 'Not specified']);
     }
 
@@ -556,7 +561,7 @@ if (!reportAnalysis.uniqueness?.summary) {
             risks.forEach(risk => {
                 doc.fontSize(10)
                    .fillColor('#dc2626')
-                   .text(`• ${risk.category || 'Risk'} (${risk.severity || 'N/A'}):`, 50, doc.y);
+                   .text(`• ${risk.category || 'Risk'} (${risk.severity || 'N/A'} impact, ${risk.likelihood || 'N/A'} likelihood):`, 50, doc.y);
                 
                 doc.moveDown(0.2);
                 doc.fontSize(9)
@@ -636,6 +641,7 @@ if (!reportAnalysis.uniqueness?.summary) {
         for (let i = 0; i < pageCount; i++) {
             doc.switchToPage(i);
             
+            doc.page.margins.bottom = 20;
             // Footer line
             doc.moveTo(50, 770)
                .lineTo(545, 770)

@@ -1,17 +1,14 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useParams } from "react-router-dom";
-import { Download, AlertCircle, ArrowLeft, Send, Users, UserPlus, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Sparkles, X, Mail, Share2, Copy, Check, Link as LinkIcon } from "lucide-react";
+import { Download, AlertCircle, ArrowLeft, Send, Users, UserPlus, ChevronDown, ChevronUp, Sparkles, X, Mail, Share2, Copy, Check, Link as LinkIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { apiService } from "../services/api";
-import ScoreChart from "../components/ScoreChart";
-import ScoreBadge from "../components/ScoreBadge";
+import StartupReport from "../components/StartupReport";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { AuthContext } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { FounderMatch } from "../types";
-import MarketSizeEstimator from "../components/MarketSizeEstimator";
-import IndustryBenchmark from "../components/IndustryBenchmark";
 
 const Results: React.FC = () => {
   const navigate = useNavigate();
@@ -20,6 +17,7 @@ const Results: React.FC = () => {
   const userId = user?.id;
   const { analysisId } = useParams<{ analysisId: string }>();
   const [analysisData, setAnalysisData] = useState<any>(null);
+  const [isShared, setIsShared] = useState(false);
   const [analysisInput, setAnalysisInput] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,10 +35,7 @@ const Results: React.FC = () => {
   const [inviteSuccess, setInviteSuccess] = useState<string | null>(null);
   const [inviteSummary, setInviteSummary] = useState<{ invited?: number; skipped?: number; errors?: number } | null>(null);
   const [inviteDetails, setInviteDetails] = useState<{ errors?: any[]; skipped?: any[] } | null>(null);
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'uniqueness' | 'market' | 'market-size' | 'competition' | 'metrics' | 'risks' | 'opportunities' | 'recommendations'
-  >('overview');
-  const [collabOpen, setCollabOpen] = useState(true);
+  const [collabOpen, setCollabOpen] = useState(false);
   const [founderMatches, setFounderMatches] = useState<FounderMatch[]>([]);
   const [matchesLoading, setMatchesLoading] = useState(false);
   const [matchesError, setMatchesError] = useState<string | null>(null);
@@ -134,6 +129,7 @@ const Results: React.FC = () => {
       }
       
       console.log(` Analysis data loaded successfully`);
+      setIsShared(Boolean(full?.shared));
       setAnalysisData(resolved);
       setAnalysisInput(full?.input || null);
     } catch (err: any) {
@@ -469,46 +465,11 @@ const Results: React.FC = () => {
       </div>
     );
 
-  const { 
-    overallScore, uniquenessScore, marketViabilityScore, competitionScore, 
-    analysis, recommendations, risks, opportunities, keyMetrics 
-  } = analysisData;
-
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
   };
 
-  const getCount = (value: any) => (Array.isArray(value) ? value.length : 0);
-  const stats = [
-    { label: 'Strengths', value: getCount(analysis?.uniqueness?.strengths) },
-    { label: 'Concerns', value: getCount(analysis?.uniqueness?.concerns) },
-    { label: 'Trends', value: getCount(analysis?.marketViability?.trends) },
-    { label: 'Direct Competitors', value: getCount(analysis?.competition?.directCompetitors) },
-    { label: 'Indirect Competitors', value: getCount(analysis?.competition?.indirectCompetitors) },
-    { label: 'Recommendations', value: getCount(recommendations) },
-    { label: 'Risks', value: getCount(risks) },
-    { label: 'Opportunities', value: getCount(opportunities) }
-  ];
-
-  const panelClass = "bg-gray-800/50 border border-gray-700 rounded-xl p-6";
-  const tabButtonClass = (isActive: boolean) =>
-    `whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all border ${
-      isActive
-        ? 'bg-blue-500/20 text-blue-200 border-blue-500/50 shadow-lg shadow-blue-500/10'
-        : 'bg-gray-900/40 text-gray-400 border-gray-700 hover:text-gray-200 hover:border-gray-500'
-    }`;
-  const tabs = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'uniqueness', label: 'Uniqueness' },
-    { id: 'market', label: 'Market' },
-    { id: 'market-size', label: 'Market Size' },
-    { id: 'competition', label: 'Competition' },
-    { id: 'metrics', label: 'Key Metrics' },
-    { id: 'risks', label: 'Risks' },
-    { id: 'opportunities', label: 'Opportunities' },
-    { id: 'recommendations', label: 'Recommendations' }
-  ] as const;
   const deckTemplates = [
     { id: 'aurora', name: 'Aurora', description: 'Cool blue + emerald gradient.' },
     { id: 'noir', name: 'Noir', description: 'Minimal black + slate.' },
@@ -518,7 +479,7 @@ const Results: React.FC = () => {
 
   return (
     <motion.div 
-      className="max-w-6xl mx-auto px-6 py-10"
+      className="max-w-6xl mx-auto px-4 sm:px-6 py-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
@@ -551,7 +512,7 @@ const Results: React.FC = () => {
               </button>
             </div>
             <p className="text-sm text-gray-400 mb-4">
-              Anyone with this link can view the analysis — no login required.
+              Anyone with this link can view the assessment and plan. The private financial model is excluded — no login required.
             </p>
             <div className="flex items-center gap-2 bg-gray-900/60 border border-gray-700 rounded-lg p-3">
               <input
@@ -634,7 +595,7 @@ const Results: React.FC = () => {
       {/* Header */}
       <motion.div 
         variants={itemVariants}
-        className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8"
+        className="flex flex-col gap-3 mb-5"
       >
         <div>
           <div className="flex items-center gap-4 mb-2">
@@ -644,21 +605,21 @@ const Results: React.FC = () => {
             >
               <ArrowLeft className="h-5 w-5 text-gray-400" />
             </button>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
-              Startup Analysis Results
+            <h1 className="text-2xl font-semibold text-white break-words min-w-0">
+              {analysisInput?.ideaTitle || 'Startup analysis'}
             </h1>
           </div>
-          <p className="text-gray-400 ml-14">Analysis ID: {analysisId}</p>
+          <p className="text-gray-400 ml-14">Startup analysis</p>
         </div>
-        <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={handlePublishCommunity}
-            className="bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-all"
+            className="border border-gray-600 hover:border-blue-300 text-gray-100 px-2 sm:px-3 py-2 text-sm rounded-lg flex items-center gap-2 transition-all"
           >
             <Send className="h-5 w-5" />
-            Publish to Community
+            Publish
           </motion.button>
           {user && (
             <motion.button
@@ -666,22 +627,28 @@ const Results: React.FC = () => {
               whileTap={{ scale: 0.95 }}
               onClick={handleShare}
               disabled={shareBusy}
-              className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-all disabled:opacity-50"
+              className="border border-gray-600 hover:border-blue-300 text-gray-100 px-2 sm:px-3 py-2 text-sm rounded-lg flex items-center gap-2 transition-all disabled:opacity-50"
             >
               <Share2 className="h-5 w-5" />
               {shareBusy ? "Generating..." : "Share"}
             </motion.button>
           )}
-          <motion.button
+          {!isShared && <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
-            className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-all disabled:opacity-50"
+            className="border border-gray-600 hover:border-blue-300 text-gray-100 px-2 sm:px-3 py-2 text-sm rounded-lg flex items-center gap-2 transition-all disabled:opacity-50"
           >
             <Download className="h-5 w-5" />
-            {downloadingPdf ? "Downloading..." : "Download PDF"}
-          </motion.button>
+            {downloadingPdf ? "Downloading..." : "PDF report"}
+          </motion.button>}
+        </div>
+      </motion.div>
+
+      <StartupReport key={analysisId} report={analysisData} industry={analysisInput?.industry} title={analysisInput?.ideaTitle} />
+
+      <details className="mb-6 text-gray-200"><summary className="cursor-pointer mb-3">Create a pitch deck</summary>
           <div className="flex flex-col sm:flex-row gap-2 items-stretch">
             <div className="flex flex-col">
               <label htmlFor="pitchDeckTemplate" className="text-xs text-gray-400 mb-1">
@@ -712,14 +679,13 @@ const Results: React.FC = () => {
               whileTap={{ scale: 0.95 }}
               onClick={handleDownloadPitchDeck}
               disabled={downloadingDeck || !deckTemplate}
-              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="border border-gray-600 hover:border-blue-300 text-gray-100 px-2 sm:px-3 py-2 text-sm rounded-lg flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Download className="h-5 w-5" />
               {downloadingDeck ? "Generating..." : "Pitch Deck"}
             </motion.button>
           </div>
-        </div>
-      </motion.div>
+      </details>
 
       {/* Team Collaboration */}
       <motion.section
@@ -979,315 +945,6 @@ const Results: React.FC = () => {
             No similar founders yet. Check back later or publish to the community to improve visibility.
           </div>
         )}
-      </motion.section>
-
-      {/* Results Tabs */}
-      <motion.section
-        variants={itemVariants}
-        className="bg-gray-900/50 border border-gray-700 rounded-2xl shadow-2xl p-6"
-      >
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
-          <div>
-            <h2 className="text-2xl font-semibold text-white">Result Strategy</h2>
-            <p className="text-sm text-gray-400">
-              Dive into each lens with focused tabs instead of a long scroll.
-            </p>
-          </div>
-          {analysisInput?.ideaTitle && (
-            <div className="text-xs text-gray-500">
-              Idea: <span className="text-gray-300">{analysisInput.ideaTitle}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto pb-2">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={tabButtonClass(activeTab === tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6">
-          {activeTab === 'overview' && (
-            <div>
-              <div className="grid lg:grid-cols-2 gap-6">
-                <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6 text-center">
-                  <h3 className="text-xl font-semibold text-gray-200 mb-3">Overall Viability Score</h3>
-                  <div className="text-5xl font-bold bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
-                    {overallScore ?? 0}
-                  </div>
-                  <p className="text-gray-400 mt-2">out of 100</p>
-                </div>
-                <div className="grid md:grid-cols-3 gap-4">
-                  {[
-                    { label: "Uniqueness", score: uniquenessScore },
-                    { label: "Market Viability", score: marketViabilityScore },
-                    { label: "Competition", score: competitionScore },
-                  ].map((item, i) => (
-                    <div
-                      key={i}
-                      className="bg-gray-800/50 border border-gray-700 p-4 rounded-xl shadow-lg hover:shadow-xl hover:border-blue-500/50 transition-all"
-                    >
-                      <h4 className="text-sm font-semibold text-gray-200 mb-3">{item.label}</h4>
-                      <ScoreBadge score={item.score ?? 0} label={`${item.label} Score`} size="sm" />
-                      <div className="mt-3">
-                        <ScoreChart score={item.score ?? 0} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {analysisInput?.industry && (
-                <div className="mt-8 mb-6">
-                  <IndustryBenchmark 
-                    industry={analysisInput.industry}
-                    overallScore={overallScore ?? 0}
-                    userScores={{
-                      uniqueness: uniquenessScore ?? 0,
-                      marketViability: marketViabilityScore ?? 0,
-                      competition: competitionScore ?? 0
-                    }}
-                    ideaTitle={analysisInput.ideaTitle}
-                  />
-                </div>
-              )}
-
-              <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="bg-gray-800/50 border border-gray-700 rounded-xl p-4 flex items-center justify-between"
-                  >
-                    <div className="text-sm text-gray-400">{stat.label}</div>
-                    <div className="text-2xl font-semibold text-gray-100">{stat.value}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'uniqueness' && (
-            <div className={panelClass}>
-              <h3 className="text-2xl font-semibold mb-4 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
-                Uniqueness Analysis
-              </h3>
-              <p className="text-gray-300 mb-6">{analysis?.uniqueness?.summary || 'No summary available.'}</p>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <h4 className="font-semibold text-green-400 mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 bg-green-400 rounded-full"></span>
-                    Strengths
-                  </h4>
-                  <ul className="space-y-2 text-gray-300">
-                    {analysis?.uniqueness?.strengths?.map((s: string, i: number) => (
-                      <li key={i} className="flex gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-red-400 mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 bg-red-400 rounded-full"></span>
-                    Concerns
-                  </h4>
-                  <ul className="space-y-2 text-gray-300">
-                    {analysis?.uniqueness?.concerns?.map((c: string, i: number) => (
-                      <li key={i} className="flex gap-2">
-                        <AlertTriangle className="h-4 w-4 text-red-400 mt-0.5 flex-shrink-0" />
-                        <span>{c}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'market' && (
-            <div className={panelClass}>
-              <h3 className="text-2xl font-semibold mb-4 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
-                Market Viability
-              </h3>
-              <p className="text-gray-300 mb-6">{analysis?.marketViability?.summary || 'No summary available.'}</p>
-              <div className="space-y-3 text-gray-300">
-                <div className="p-3 bg-gray-900/50 rounded border border-gray-700">
-                  <span className="font-semibold text-blue-400">Market Size:</span> {analysis?.marketViability?.marketSize}
-                </div>
-                <div className="p-3 bg-gray-900/50 rounded border border-gray-700">
-                  <span className="font-semibold text-blue-400">Target Audience:</span> {analysis?.marketViability?.targetAudience}
-                </div>
-                {analysis?.marketViability?.trends && (
-                  <div className="p-3 bg-gray-900/50 rounded border border-gray-700">
-                    <span className="font-semibold text-blue-400">Key Trends:</span>
-                    <ul className="mt-2 space-y-1 ml-4">
-                      {analysis.marketViability.trends.map((t: string, i: number) => (
-                        <li key={i} className="flex gap-2 text-gray-300">
-                          <Sparkles className="h-4 w-4 text-blue-300 mt-0.5 flex-shrink-0" />
-                          <span>{t}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'market-size' && (
-            <MarketSizeEstimator
-              data={analysisData?.marketSizing || null}
-              onReanalyze={() => navigate('/')}
-            />
-          )}
-
-          {activeTab === 'competition' && (
-            <div className={panelClass}>
-              <h3 className="text-2xl font-semibold mb-4 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
-                Competition
-              </h3>
-              <p className="text-gray-300 mb-6">{analysis?.competition?.summary || 'No summary available.'}</p>
-
-              <div className="grid md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <h4 className="font-semibold text-gray-200 mb-3">Direct Competitors</h4>
-                  <div className="space-y-2">
-                    {analysis?.competition?.directCompetitors?.map((c: string, i: number) => (
-                      <div key={i} className="p-2 bg-gray-900/50 rounded text-gray-300 border-l-2 border-orange-400">
-                        {c}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-200 mb-3">Indirect Competitors</h4>
-                  <div className="space-y-2">
-                    {analysis?.competition?.indirectCompetitors?.map((c: string, i: number) => (
-                      <div key={i} className="p-2 bg-gray-900/50 rounded text-gray-300 border-l-2 border-blue-400">
-                        {c}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 bg-gradient-to-r from-green-900/20 to-blue-900/20 rounded border border-green-700/50">
-                <h4 className="font-semibold text-green-400 mb-2">Competitive Advantage</h4>
-                <p className="text-gray-300">{analysis?.competition?.competitiveAdvantage}</p>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'metrics' && (
-            <div className={panelClass}>
-              <h3 className="text-2xl font-semibold mb-4 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
-                Key Metrics
-              </h3>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="p-4 bg-gray-900/50 rounded border border-gray-700">
-                  <div className="text-sm text-gray-400">Funding Required</div>
-                  <div className="text-lg font-semibold text-blue-400 mt-1">{keyMetrics?.fundingRequired}</div>
-                </div>
-                <div className="p-4 bg-gray-900/50 rounded border border-gray-700">
-                  <div className="text-sm text-gray-400">Break-even Point</div>
-                  <div className="text-lg font-semibold text-blue-400 mt-1">{keyMetrics?.breakEvenPoint}</div>
-                </div>
-                <div className="p-4 bg-gray-900/50 rounded border border-gray-700">
-                  <div className="text-sm text-gray-400">Time to Market</div>
-                  <div className="text-lg font-semibold text-blue-400 mt-1">{keyMetrics?.timeToMarket}</div>
-                </div>
-                <div className="p-4 bg-gray-900/50 rounded border border-gray-700">
-                  <div className="text-sm text-gray-400">Scalability Rating</div>
-                  <div className="text-lg font-semibold text-blue-400 mt-1">{keyMetrics?.scalabilityRating}</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'risks' && (
-            <div className="bg-gray-800/50 border border-red-700/30 rounded-xl p-6">
-              <h3 className="text-2xl font-semibold mb-6 text-red-400">Risks & Challenges</h3>
-              {risks?.length ? (
-                <div className="space-y-4">
-                  {risks.map((r: any, i: number) => (
-                    <div key={i} className="border-l-4 border-red-500 bg-red-900/10 pl-4 p-4 rounded">
-                      <h4 className="font-semibold text-gray-200 mb-1">{r.category}</h4>
-                      <p className="text-gray-300 mb-2 text-sm">{r.description}</p>
-                      <div className="grid md:grid-cols-2 gap-2 text-sm">
-                        <div>
-                          <span className="text-red-400 font-medium">Severity:</span>
-                          <span className="text-gray-300 ml-1">{r.severity}</span>
-                        </div>
-                        <div>
-                          <span className="text-green-400 font-medium">Mitigation:</span>
-                          <span className="text-gray-300 ml-1">{r.mitigation}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-400">No risks identified in this analysis.</p>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'opportunities' && (
-            <div className="bg-gray-800/50 border border-green-700/30 rounded-xl p-6">
-              <h3 className="text-2xl font-semibold mb-6 text-green-400">Opportunities</h3>
-              {opportunities?.length ? (
-                <div className="space-y-4">
-                  {opportunities.map((o: any, i: number) => (
-                    <div key={i} className="border-l-4 border-green-500 bg-green-900/10 pl-4 p-4 rounded">
-                      <h4 className="font-semibold text-gray-200 mb-1">{o.category}</h4>
-                      <p className="text-gray-300 mb-2 text-sm">{o.description}</p>
-                      <span className="text-green-400 font-medium">Impact:</span>
-                      <span className="text-gray-300 ml-1">{o.impact}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-400">No opportunities listed for this analysis.</p>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'recommendations' && (
-            <div className="bg-gray-800/50 border border-blue-700/30 rounded-xl p-6">
-              <h3 className="text-2xl font-semibold mb-6 text-blue-400">Recommendations</h3>
-              {recommendations?.length ? (
-                <div className="space-y-4">
-                  {recommendations.map((rec: any, i: number) => (
-                    <div key={i} className="border-l-4 border-blue-500 bg-blue-900/10 pl-4 p-4 rounded">
-                      <h4 className="font-semibold text-gray-200 mb-2">{rec.category}</h4>
-                      <p className="text-gray-300 mb-3 text-sm">{rec.action}</p>
-                      <div className="grid md:grid-cols-2 gap-2 text-sm">
-                        <div>
-                          <span className="text-blue-400 font-medium">Priority:</span>
-                          <span className="text-gray-300 ml-1">{rec.priority}</span>
-                        </div>
-                        <div>
-                          <span className="text-blue-400 font-medium">Timeline:</span>
-                          <span className="text-gray-300 ml-1">{rec.timeline}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-400">No recommendations available.</p>
-              )}
-            </div>
-          )}
-        </div>
       </motion.section>
 
     </motion.div>

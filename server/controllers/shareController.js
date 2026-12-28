@@ -1,3 +1,4 @@
+const { sharedCopy } = require('../services/startupReport');
 const crypto = require('crypto');
 const SharedLink = require('../models/sharedLink');
 const User = require('../models/user');
@@ -148,7 +149,7 @@ const shareController = {
 
       res.status(200).json({
         success: true,
-        data: request.analysis,
+        data: sharedCopy(request.analysis),
         input: request.input || null,
         sharedAt: sharedLink.createdAt,
         expiresAt: sharedLink.expiresAt,

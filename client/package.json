@@ -17,6 +17,7 @@
     "framer-motion": "^12.23.22",
     "gsap": "^3.12.5",
     "lucide-react": "^0.544.0",
+    "patch-package": "^8.0.1",
     "pdfjs-dist": "^4.0.379",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -28,6 +29,7 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "postinstall": "patch-package --error-on-fail",
     "start": "react-scripts start",
     "dev": "react-scripts start",
     "build": "react-scripts build",

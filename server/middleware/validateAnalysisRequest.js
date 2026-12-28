@@ -1,5 +1,8 @@
+const { cleanAdvanced } = require('../services/startupReport');
 const validateAnalysisRequest = (req, res, next) => {
-    const { ideaTitle, ideaDescription, targetMarket, businessModel, logoUrl, coverImageUrl } = req.body;
+    const data = req.body || {};
+    const ideaTitle = typeof data.ideaTitle === 'string' ? data.ideaTitle.trim() : '';
+    const ideaDescription = typeof data.ideaDescription === 'string' ? data.ideaDescription.trim() : '';
 
     // Check required fields
     if (!ideaTitle || !ideaDescription) {
@@ -7,7 +10,7 @@ const validateAnalysisRequest = (req, res, next) => {
             error: 'Missing required fields',
             message: 'Both ideaTitle and ideaDescription are required',
             requiredFields: ['ideaTitle', 'ideaDescription'],
-            optionalFields: ['targetMarket', 'businessModel', 'industry', 'budget', 'timeline']
+            optionalFields: ['targetMarket', 'businessModel', 'industry', 'budget', 'timeline', 'advanced']
         });
     }
 
@@ -26,14 +29,19 @@ const validateAnalysisRequest = (req, res, next) => {
         });
     }
 
-    // Sanitize inputs
-    req.body.ideaTitle = ideaTitle.trim();
-    req.body.ideaDescription = ideaDescription.trim();
-    req.body.targetMarket = targetMarket ? targetMarket.trim() : '';
-    req.body.businessModel = businessModel ? businessModel.trim() : '';
-    req.body.logoUrl = typeof logoUrl === 'string' ? logoUrl.trim() : '';
-    req.body.coverImageUrl = typeof coverImageUrl === 'string' ? coverImageUrl.trim() : '';
-
+    const cleaned = { ideaTitle, ideaDescription };
+    for (const key of ['targetMarket','businessModel','industry','budget','timeline','logoUrl','coverImageUrl']) {
+        if (data[key] != null && (typeof data[key] !== 'string' || data[key].length > 2048)) {
+            return res.status(400).json({ error: 'Invalid field', message: 'Please check ' + key });
+        }
+        cleaned[key] = data[key]?.trim() || '';
+    }
+    try {
+        cleaned.advanced = cleanAdvanced(data.advanced);
+    } catch (error) {
+        return res.status(400).json({ error: 'Invalid advanced details', message: error.message });
+    }
+    req.body = cleaned;
     next();
 };
 

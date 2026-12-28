@@ -83,6 +83,11 @@ class ApiService {
   }
 
   // Get analysis result by ID
+  async getResearchAvailability(): Promise<boolean> {
+    const response = await api.get('/analyze/research-availability');
+    return response.data.enabled === true;
+  }
+
   async getAnalysis(analysisId: string): Promise<any> {
     try {
       const response = await api.get(`/analyze/${analysisId}`);
@@ -609,7 +614,7 @@ class ApiService {
   // --- Benchmark ---
   async getIndustryBenchmark(industry: string, overallScore?: number, ideaTitle?: string) {
     const params = new URLSearchParams();
-    if (overallScore) params.append('overallScore', overallScore.toString());
+    if (overallScore != null) params.append('overallScore', overallScore.toString());
     if (ideaTitle) params.append('ideaTitle', ideaTitle);
     
     try {

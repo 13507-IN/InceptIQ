@@ -9,7 +9,7 @@ const analysisStorage = require('../utils/storage').analysisStorage;
 
 const getAnalysisRecord = async (id, req) => {
     let analysis = analysisStorage.get(id);
-    if (analysis) return { analysis, source: 'memory' };
+    if (analysis && (!analysis.ownerId || analysis.ownerId === req.user?.id)) return { analysis, source: 'memory' };
 
     if (req?.user?.id) {
         const user = await User.findById(req.user.id).lean();
@@ -50,67 +50,11 @@ const reportsController = {
             // Check if analysis exists in storage or database (if authenticated)
             const { analysis, source } = await getAnalysisRecord(id, req);
             
-            // If analysis is missing but a PDF file already exists on disk, allow download
-            if (!analysis) {
-                console.log(`⚠️  [${requestId}] Analysis not in memory. Checking disk for existing PDF...`);
-                
-                if (pdfService.reportExists(id)) {
-                    console.log(`✅ [${requestId}] Existing PDF found on disk. Serving existing file...`);
-
-                    const filePath = pdfService.getReportPath(id);
-                    const fileName = `startup-analysis-${id}.pdf`;
-
-                    try {
-                        const fileStats = fs.statSync(filePath);
-                        console.log(`📊 [${requestId}] PDF File Info - Size: ${fileStats.size} bytes, Modified: ${fileStats.mtime}`);
-                    } catch (statsErr) {
-                        console.warn(`⚠️  [${requestId}] Could not get file stats:`, statsErr.message);
-                    }
-
-                    res.setHeader('Content-Type', 'application/pdf');
-                    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
-                    res.setHeader('Cache-Control', 'no-cache');
-
-                    // Ensure the file has an EOF marker to avoid corrupt PDF errors in readers
-                    try {
-                        const content = fs.readFileSync(filePath, { encoding: 'latin1' });
-                        if (!content.includes('%%EOF')) {
-                            console.log(`🔧 [${requestId}] Adding missing EOF marker to PDF...`);
-                            fs.appendFileSync(filePath, '\n%%EOF\n', { encoding: 'latin1' });
-                        }
-                    } catch (err) {
-                        console.warn(`⚠️  [${requestId}] Could not verify/repair existing PDF EOF marker:`, err.message);
-                    }
-
-                    const fileStream = fs.createReadStream(filePath);
-                    
-                    fileStream.on('error', (error) => {
-                        console.error(`❌ [${requestId}] Error streaming existing PDF file:`, error.message);
-                        console.error(`   Stack: ${error.stack}`);
-                        if (!res.headersSent) {
-                            res.status(500).json({
-                                error: 'Failed to stream PDF file',
-                                message: error.message,
-                                requestId
-                            });
-                        }
-                    });
-
-                    fileStream.on('end', () => {
-                        const duration = Date.now() - startTime;
-                        console.log(`✅ [${requestId}] PDF stream completed successfully (${duration}ms)`);
-                        console.log(`${'='.repeat(60)}\n`);
-                    });
-
-                    return fileStream.pipe(res);
-                }
-
-                console.error(`❌ [${requestId}] Analysis not found in storage/database and no PDF exists on disk`);
-                console.log(`${'='.repeat(60)}\n`);
-                
+            // A cached PDF can contain private inputs. Verify ownership before serving it.
+            if (!analysis || analysis.shared || (analysis.ownerId && analysis.ownerId !== req.user?.id)) {
                 return res.status(404).json({
                     error: 'Analysis not found',
-                    message: `No analysis found with ID: ${id}. No existing PDF found either.`,
+                    message: `No analysis found with ID: ${id}. Only the owner can download a private report.`,
                     requestId
                 });
             }
@@ -147,7 +91,7 @@ const reportsController = {
                 // Set headers for file download
                 res.setHeader('Content-Type', 'application/pdf');
                 res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
-                res.setHeader('Cache-Control', 'no-cache');
+                res.setHeader('Cache-Control', 'private, no-store');
                 res.setHeader('Content-Length', fileStats.size);
 
                 // Stream the file

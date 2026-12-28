@@ -22,6 +22,10 @@ router.post('/:id/followup', requireAuth, analysisController.generateVentureFoll
 // DELETE /api/analyze/:id - Delete analysis from user's profile
 router.delete('/:id', requireAuth, analysisController.deleteAnalysis);
 
+router.get('/research-availability', requireAuth, (req, res) => {
+    res.json({ enabled: Boolean(process.env.TAVILY_API_KEY) });
+});
+
 // GET /api/analyze/:id - Get analysis result by ID
 router.get('/:id', analysisController.getAnalysis);
 

@@ -1,5 +1,21 @@
 # AI Startup Validator Web App
 
+## Startup reports
+
+Only the title and description are required. Open **Advanced startup details** for optional market, customer, financial and team information. Closing the section preserves the answers. Check imported PDF values before submission. Currency defaults to INR and changes the unit for all amounts without converting them.
+
+The financial calculator uses monthly amounts per paying customer. It prioritizes supplied values, then calculated revenue per customer, then labeled AI estimates. When the starting customer count is unknown the projection starts at zero. A dash means a missing input or an undefined ratio. Each month applies churn to existing customers before adding new customers. The conservative scenario scales acquisition volume by 0.75 and costs by 1.15. The optimistic scenario uses 1.25 and 0.90. Editing assumptions in the browser leaves the saved calculation and exported PDF unchanged.
+
+Private financial model inputs are omitted from shared links and collaborator copies. The owner's PDF contains those values. The AI receives the original idea, nonfinancial context, budget range and qualitative constraints. Text entered manually or extracted from a pitch deck may appear in the assessment. PDF extraction sends document text to the configured AI provider.
+
+### Optional market search
+
+Set `TAVILY_API_KEY` in the server environment and restart the server to enable the public research topic under **Customers and demand**. Only a manually entered topic triggers a [Tavily search](https://docs.tavily.com/documentation/api-reference/endpoint/search), which may use paid credits. The search provider receives the topic. The configured AI provider receives the excerpts. Search results are research leads and require independent verification. With no key, topic or usable results, the report uses founder evidence and clearly labeled estimates.
+
+### Verification
+
+Run `npm --prefix server test` from the repository root with Node 22 or newer. The tests simulate both AI providers and search, and generate PDFs in a temporary directory. Run `npm --prefix client run build` for the production frontend. The server uses the shared field definitions and formulas under `client/src/lib`, so include those files in deployments.
+
 🧠 **AI-Powered Analysis** | ⚛️ **React + Tailwind** | 🖥️ **Node.js + Express** | 📊 **Dynamic Graphs** | 📁 **PDF Reports**
 
 ## Overview
